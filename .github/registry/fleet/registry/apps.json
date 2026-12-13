@@ -1,0 +1,955 @@
+{
+ "apps": [
+  {
+   "slug": "myownsession",
+   "name": "MyOwnSession",
+   "url": "https://myownsession.com",
+   "group": "family",
+   "tier": "A",
+   "state": "offline",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/faresay",
+   "visibility": "public",
+   "health": "/api/health",
+   "deep_health": "/api/health/db",
+   "support_api": true,
+   "status": "faresay",
+   "kb": "myownsession",
+   "watch": {
+    "jobs": {
+     "path": "/api/metrics",
+     "token": "MYOWNSESSION_METRICS_TOKEN",
+     "parse": "crons"
+    }
+   },
+   "private_watch": {
+    "key": true
+   },
+   "mission_control": {
+    "slug": "faresay"
+   },
+   "console": {
+    "slug": "faresay"
+   },
+   "home": {
+    "section": "family",
+    "icon": "🛋️",
+    "blurb": "Practice management for therapists — caseload, video sessions, payments and records. Free, then £10 a month, and 0% commission on every tier."
+   }
+  },
+  {
+   "slug": "myownedu",
+   "name": "MyOwnEdu",
+   "url": "https://myownedu.com",
+   "group": "family",
+   "tier": "A",
+   "state": "offline",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/fair-do",
+   "visibility": "public",
+   "health": "/api/health/live",
+   "deep_health": "/api/health",
+   "support_api": true,
+   "status": "fair-do",
+   "kb": "myownedu",
+   "watch": {
+    "jobs": {
+     "path": "/api/metrics",
+     "token": "MYOWNEDU_METRICS_TOKEN",
+     "parse": "crons"
+    }
+   },
+   "private_watch": {
+    "key": true
+   },
+   "mission_control": {
+    "slug": "fair-do"
+   },
+   "console": {
+    "slug": "fair-do"
+   },
+   "home": {
+    "section": "family",
+    "icon": "🎓",
+    "blurb": "Online tutoring for UK tutors — students, lessons, payments and courses, with parent and school portals. 0% commission, where the agencies take 25–40%."
+   }
+  },
+  {
+   "slug": "myownteach",
+   "name": "MyOwnTeach",
+   "url": "https://www.myownteach.com",
+   "group": "family",
+   "tier": "A",
+   "state": "offline",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/myownteach",
+   "visibility": "public",
+   "health": "/api/health/live",
+   "deep_health": "/api/health",
+   "support_api": true,
+   "status": "myownteach",
+   "kb": "myownteach",
+   "watch": true,
+   "private_watch": {
+    "key": true
+   },
+   "mission_control": true,
+   "console": true,
+   "home": {
+    "section": "family",
+    "icon": "🧑‍🏫",
+    "blurb": "Booking, payments and student records for independent language teachers of adults, anywhere — flat fee, no commission."
+   }
+  },
+  {
+   "slug": "myownarc",
+   "name": "MyOwnArc",
+   "url": "https://app.myownarc.com",
+   "site": "https://myownarc.com",
+   "group": "family",
+   "tier": "A",
+   "state": "live",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/projects",
+   "path": "mens-health-research",
+   "visibility": "public",
+   "health": "/api/health/live",
+   "deep_health": "/api/health",
+   "support_api": true,
+   "status": "projects",
+   "kb": "myownarc",
+   "watch": {
+    "jobs": {
+     "path": "/api/metrics",
+     "token": "MYOWNARC_METRICS_TOKEN",
+     "parse": "crons"
+    }
+   },
+   "mission_control": true,
+   "console": true,
+   "home": {
+    "section": "family",
+    "icon": "📚",
+    "blurb": "AI research library for students — every answer cites its source. From $5/month.",
+    "url": "https://www.myownarc.com"
+   }
+  },
+  {
+   "slug": "myownmenu",
+   "name": "MyOwnMenu",
+   "url": "https://www.myownmenu.com",
+   "group": "family",
+   "tier": "A",
+   "state": "offline",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/myownmenu",
+   "visibility": "public",
+   "health": "/api/health/live",
+   "deep_health": "/api/health",
+   "support_api": false,
+   "status": "myownmenu",
+   "kb": "myownmenu",
+   "watch": {
+    "jobs": {
+     "path": "/api/metrics",
+     "token": "MYOWNMENU_METRICS_TOKEN",
+     "parse": "crons"
+    }
+   },
+   "private_watch": {
+    "key": true
+   },
+   "mission_control": true,
+   "console": true,
+   "home": {
+    "section": "family",
+    "icon": "🍽️",
+    "blurb": "QR-code menus and ordering for independent restaurants in Japan — self-serve, no hardware, ¥0 setup."
+   }
+  },
+  {
+   "slug": "myowntrader",
+   "name": "MyOwnTrader",
+   "url": "https://www.myowntrader.com",
+   "group": "family",
+   "tier": "A",
+   "state": "offline",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/myowntrader",
+   "visibility": "public",
+   "health": "/api/health/live",
+   "deep_health": "/healthz",
+   "support_api": false,
+   "status": "myowntrader",
+   "kb": "myowntrader",
+   "watch": true,
+   "private_watch": {
+    "key": true
+   },
+   "mission_control": true,
+   "console": true,
+   "home": {
+    "section": "family",
+    "icon": "🔧",
+    "blurb": "Scheduling and invoicing for solo tradespeople — quote to job to invoice to paid. £15 a month flat, no per-seat pricing."
+   }
+  },
+  {
+   "slug": "myownreach",
+   "name": "MyOwnReach",
+   "url": "https://myownreach.com",
+   "group": "family",
+   "tier": "A",
+   "state": "offline",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/myownreach",
+   "visibility": "public",
+   "health": "/api/health/live",
+   "deep_health": "/healthz",
+   "support_api": false,
+   "status": "myownreach",
+   "kb": "myownreach",
+   "watch": true,
+   "private_watch": {
+    "key": true
+   },
+   "mission_control": true,
+   "console": true,
+   "home": {
+    "section": "family",
+    "icon": "✉️",
+    "blurb": "Cold email that behaves — domains, warm-up, campaigns, replies and sender health in one place."
+   }
+  },
+  {
+   "slug": "myownlarder",
+   "name": "MyOwnLarder",
+   "url": "https://myownlarder.com",
+   "group": "family",
+   "tier": "A",
+   "state": "offline",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/myownlarder",
+   "visibility": "public",
+   "health": "/api/health/live",
+   "deep_health": "/healthz",
+   "support_api": false,
+   "status": "myownlarder",
+   "kb": "myownlarder",
+   "watch": true,
+   "private_watch": {
+    "key": true
+   },
+   "mission_control": true,
+   "console": true,
+   "home": {
+    "section": "family",
+    "icon": "🥫",
+    "blurb": "Kitchen inventory and meal planning for a household, in English or Japanese — free, with a paid AI tier."
+   }
+  },
+  {
+   "slug": "myownpurse",
+   "name": "MyOwnPurse",
+   "url": "https://myownpurse.com",
+   "group": "family",
+   "tier": "A",
+   "state": "offline",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/myownpurse",
+   "visibility": "public",
+   "health": "/api/health",
+   "deep_health": "/api/health/db",
+   "support_api": false,
+   "status": "myownpurse",
+   "kb": "myownpurse",
+   "watch": true,
+   "private_watch": {
+    "key": true
+   },
+   "mission_control": true,
+   "console": true,
+   "home": {
+    "section": "family",
+    "icon": "👛",
+    "blurb": "A money app — debt payoff, a bills calendar, tax set-aside and savings. Free with the other apps."
+   }
+  },
+  {
+   "slug": "myownstudio",
+   "name": "MyOwnStudio",
+   "url": "https://myownstudio.app",
+   "group": "family",
+   "tier": null,
+   "state": "live",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/myownstudio",
+   "visibility": "public",
+   "health": "/healthz",
+   "support_api": false,
+   "status": "myownstudio",
+   "kb": "myownstudio",
+   "console": true
+  },
+  {
+   "slug": "robinofloxley",
+   "name": "Robin of Loxley",
+   "url": "https://robinofloxley.com",
+   "group": "family",
+   "tier": "B",
+   "state": "offline",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/robinofloxley",
+   "visibility": "public",
+   "support_api": false,
+   "status": "robinofloxley",
+   "console": true
+  },
+  {
+   "slug": "support-console",
+   "name": "Support console",
+   "url": "https://support.robinofloxley.com",
+   "group": "platform",
+   "tier": "A",
+   "state": "live",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/robinofloxley",
+   "path": "console",
+   "visibility": "private",
+   "deep_health": "/healthz",
+   "status": "robinofloxley",
+   "private_watch": true,
+   "mission_control": {
+    "slug": "console"
+   }
+  },
+  {
+   "slug": "watch",
+   "name": "The Watch",
+   "url": "https://watch.robinofloxley.com",
+   "group": "platform",
+   "tier": "C",
+   "state": "live",
+   "server": "cloudflare",
+   "repo": "JoelMHarvey/robinofloxley",
+   "path": "watch",
+   "visibility": "public",
+   "health": "/status.json",
+   "status": "robinofloxley",
+   "private_watch": {
+    "id": "public-watch",
+    "name": "The public Watch",
+    "depth": "feed",
+    "fresh": {
+     "field": "lastRunAt",
+     "minutes": 20
+    }
+   },
+   "mission_control": true
+  },
+  {
+   "slug": "mission-control",
+   "name": "Mission Control",
+   "url": "https://ops.joelmharvey.com",
+   "group": "platform",
+   "tier": "B",
+   "state": "live",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/projects",
+   "path": "ops",
+   "visibility": "private",
+   "deep_health": "/api/health",
+   "status": "projects",
+   "kb": "mission-control",
+   "private_watch": true,
+   "home": {
+    "section": "ops",
+    "icon": "🔒",
+    "blurb": "The private ops dashboard — finances, checks and the cost model across the ventures."
+   }
+  },
+  {
+   "slug": "glitchtip",
+   "name": "GlitchTip",
+   "url": "https://errors.robinofloxley.com",
+   "group": "platform",
+   "tier": "C",
+   "state": "live",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/projects",
+   "path": "infra/glitchtip",
+   "visibility": "private",
+   "health": "/_health/",
+   "status": "projects",
+   "private_watch": {
+    "name": "GlitchTip (error tracking)"
+   },
+   "mission_control": true
+  },
+  {
+   "slug": "sherwood-mail",
+   "name": "Sherwood Mail",
+   "url": "https://email.robinofloxley.com",
+   "group": "platform",
+   "tier": "C",
+   "state": "live",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/projects",
+   "path": "infra/sherwood-mail",
+   "visibility": "private",
+   "health": "/api/health",
+   "status": "sherwood-mail",
+   "kb": "sherwood-mail",
+   "private_watch": {
+    "name": "Sherwood Mail (useSend)"
+   },
+   "mission_control": true
+  },
+  {
+   "slug": "lk-01",
+   "name": "lk-01 (LiveKit)",
+   "url": "https://lk.robinofloxley.com",
+   "group": "platform",
+   "tier": "C",
+   "state": "live",
+   "server": "lk-01",
+   "repo": "JoelMHarvey/projects",
+   "path": "infra/livekit",
+   "visibility": "private",
+   "health": "/",
+   "status": "projects",
+   "private_watch": true
+  },
+  {
+   "slug": "tuck",
+   "name": "Tuck",
+   "url": "https://tuck.joelmharvey.com",
+   "group": "personal",
+   "tier": "B",
+   "state": "live",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/tuck",
+   "visibility": "private",
+   "deep_health": "/health/ready",
+   "status": "tuck",
+   "kb": "tuck",
+   "private_watch": true,
+   "mission_control": true,
+   "home": {
+    "section": "tools",
+    "icon": "🦉",
+    "blurb": "The always-on personal agent — daily jobs, a vault and web search, reached from the phone."
+   }
+  },
+  {
+   "slug": "airgap",
+   "name": "AirGap",
+   "url": "https://www.airgap.life",
+   "group": "venture",
+   "tier": "A",
+   "state": "live",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/airgap-life",
+   "visibility": "public",
+   "deep_health": "/api/health",
+   "support_api": true,
+   "status": "airgap-next",
+   "kb": "airgap-life",
+   "private_watch": true,
+   "mission_control": true,
+   "console": {
+    "family": false
+   },
+   "home": {
+    "section": "ventures",
+    "icon": "🛠️",
+    "blurb": "Weekly offline skills courses — learn with your hands, away from screens.",
+    "name": "Airgap"
+   }
+  },
+  {
+   "slug": "psychosecurity",
+   "name": "psychosecurity.io",
+   "url": "https://www.psychosecurity.io",
+   "group": "venture",
+   "tier": "B",
+   "state": "live",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/vibecheck",
+   "visibility": "public",
+   "health": "/api/health",
+   "status": "vibecheck",
+   "kb": "vibecheck",
+   "private_watch": true,
+   "mission_control": true,
+   "home": {
+    "section": "ventures",
+    "icon": "🛡️",
+    "blurb": "Security scanner for AI-built apps — paste a URL, see what leaks.",
+    "name": "Psychosecurity",
+    "url": "https://psychosecurity.io"
+   }
+  },
+  {
+   "slug": "mettaisbetter",
+   "name": "Metta is Better",
+   "url": "https://mettaisbetter.com",
+   "group": "venture",
+   "tier": "B",
+   "state": "live",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/mettaisbetter",
+   "visibility": "public",
+   "health": "/api/health/live",
+   "status": "mettaisbetter",
+   "kb": "mettaisbetter",
+   "private_watch": true,
+   "mission_control": true,
+   "home": {
+    "section": "ventures",
+    "icon": "🐢",
+    "blurb": "For a meditation practice that has plateaued — a quiz, then a 30-day track."
+   }
+  },
+  {
+   "slug": "seasonedbeings",
+   "name": "SeasonedBeings",
+   "url": "https://seasonedbeings.online",
+   "group": "venture",
+   "tier": "A",
+   "state": "live",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/seasonedbeings",
+   "visibility": "public",
+   "health": "/api/health",
+   "support_api": false,
+   "status": "seasonedbeings",
+   "kb": "seasonedbeings",
+   "private_watch": true,
+   "mission_control": true,
+   "console": {
+    "family": false
+   },
+   "home": {
+    "section": "ventures",
+    "icon": "🧂",
+    "blurb": "Health, wellness & smart tech for the over-50s — plus history worth retelling.",
+    "name": "Seasoned Beings"
+   }
+  },
+  {
+   "slug": "myownlingo",
+   "name": "MyOwnLingo",
+   "url": "https://lingo.joelmharvey.com",
+   "group": "venture",
+   "tier": "A",
+   "state": "live",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/myownlingo",
+   "visibility": "invite",
+   "deep_health": "/api/health",
+   "support_api": false,
+   "status": "myownlingo",
+   "kb": "language-learning",
+   "private_watch": true,
+   "mission_control": true,
+   "console": {
+    "family": false
+   },
+   "home": {
+    "section": "daily",
+    "icon": "🗣️",
+    "blurb": "Language games, graded stories and a daily paper in seven languages — one engine, a pack per language. Ask for an invite."
+   }
+  },
+  {
+   "slug": "mttx",
+   "name": "mttx",
+   "url": "https://mttx.joelmharvey.com",
+   "group": "venture",
+   "tier": "B",
+   "state": "live",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/mttx",
+   "visibility": "invite",
+   "deep_health": "/api/health",
+   "status": "mttx",
+   "kb": "mttx",
+   "private_watch": true,
+   "mission_control": true,
+   "home": {
+    "section": "tools",
+    "icon": "⏱️",
+    "blurb": "Incident analytics — time to resolve, broken into its six phases.",
+    "name": "MTTX"
+   }
+  },
+  {
+   "slug": "research-hub",
+   "name": "Research Hub",
+   "url": "https://research.joelmharvey.com",
+   "group": "venture",
+   "tier": "A",
+   "state": "live",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/projects",
+   "path": "mens-health-research",
+   "visibility": "invite",
+   "health": "/api/health/live",
+   "deep_health": "/api/health",
+   "status": "projects",
+   "kb": "research-hub",
+   "mission_control": true,
+   "home": {
+    "section": "research",
+    "icon": "🧠",
+    "blurb": "Men's mental health research library — collect, read, cite, ask."
+   }
+  },
+  {
+   "slug": "lonelybirds",
+   "name": "LonelyBirds",
+   "url": "https://lonelybirds.net",
+   "group": "venture",
+   "tier": "D",
+   "state": "parked",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/lonelybirds",
+   "visibility": "public",
+   "support_api": false,
+   "status": "lonelybirds",
+   "mission_control": true,
+   "console": {
+    "family": false
+   },
+   "home": {
+    "section": "ventures",
+    "icon": "🐦",
+    "blurb": "Companionship sessions for solitary pet birds."
+   }
+  },
+  {
+   "slug": "talktosanta",
+   "name": "Talk to Santa",
+   "url": "https://talktosanta.ai",
+   "group": "venture",
+   "tier": "A",
+   "state": "offline",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/talktosanta-next",
+   "visibility": "public",
+   "status": "talktosanta-next"
+  },
+  {
+   "slug": "tell-lifeline",
+   "name": "TELL Lifeline",
+   "url": "https://tell-lifeline.joelmharvey.com",
+   "group": "venture",
+   "tier": "D",
+   "state": "parked",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/tell-lifeline",
+   "visibility": "invite",
+   "status": "tell-lifeline",
+   "kb": "tell-lifeline"
+  },
+  {
+   "slug": "tell-scheduler",
+   "name": "TELL scheduler",
+   "url": "https://tell-scheduler.joelmharvey.com",
+   "group": "venture",
+   "tier": "D",
+   "state": "parked",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/tell-lifeline",
+   "visibility": "invite",
+   "status": "tell-lifeline",
+   "kb": "tell-lifeline"
+  },
+  {
+   "slug": "eigo",
+   "name": "eigo (英語ゲーム)",
+   "url": "https://eigo.joelmharvey.com",
+   "group": "personal",
+   "tier": "B",
+   "state": "live",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/projects",
+   "path": "eigo",
+   "visibility": "invite",
+   "deep_health": "/api/health",
+   "support_api": false,
+   "status": "projects",
+   "kb": "language-learning",
+   "private_watch": {
+    "name": "eigo"
+   },
+   "mission_control": {
+    "name": "英語ゲーム"
+   },
+   "console": {
+    "name": "英語ゲーム",
+    "family": false
+   },
+   "home": {
+    "section": "daily",
+    "icon": "🔤",
+    "blurb": "The mirror image — English for Japanese speakers, A1 to C1. Six games, a 物語 reader with a Japanese gloss, and the whole interface in 日本語. Ask for an invite.",
+    "name": "英語ゲーム"
+   }
+  },
+  {
+   "slug": "nihongo",
+   "name": "nihongo (日本語ゲーム)",
+   "url": "https://nihongo.joelmharvey.com",
+   "group": "personal",
+   "tier": "B",
+   "state": "live",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/projects",
+   "path": "nihongo",
+   "visibility": "invite",
+   "deep_health": "/api/health",
+   "support_api": false,
+   "status": "projects",
+   "kb": "language-learning",
+   "private_watch": {
+    "name": "nihongo"
+   },
+   "mission_control": {
+    "name": "日本語ゲーム"
+   },
+   "console": {
+    "name": "日本語ゲーム",
+    "family": false
+   },
+   "home": {
+    "section": "daily",
+    "icon": "🎯",
+    "blurb": "Japanese learning games, N5 to N1 — particles, sentence reorder, vocabulary. Accounts, adaptive levels, scoreboards. Ask for an invite.",
+    "name": "日本語ゲーム"
+   }
+  },
+  {
+   "slug": "listening-post",
+   "name": "Listening Post",
+   "url": "https://listen.joelmharvey.com",
+   "group": "personal",
+   "tier": "B",
+   "state": "live",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/projects",
+   "path": "listening",
+   "visibility": "private",
+   "deep_health": "/api/health",
+   "status": "projects",
+   "private_watch": true,
+   "mission_control": {
+    "slug": "listening"
+   },
+   "home": {
+    "section": "ops",
+    "icon": "🎧",
+    "blurb": "Social listening for the ventures — relevant conversations, a reply queue and the content library."
+   }
+  },
+  {
+   "slug": "quire",
+   "name": "Quire",
+   "url": "https://quire.joelmharvey.com",
+   "group": "personal",
+   "tier": "B",
+   "state": "live",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/quire",
+   "visibility": "private",
+   "deep_health": "/api/health",
+   "status": "quire",
+   "kb": "quire",
+   "private_watch": true,
+   "mission_control": true,
+   "home": {
+    "section": "research",
+    "icon": "✍️",
+    "blurb": "The writing desk — thirty years of screenplays, fiction and poems, revised, packaged and sent out from one place."
+   }
+  },
+  {
+   "slug": "quire-blog",
+   "name": "Quire blog",
+   "url": "https://blog.joelmharvey.com",
+   "group": "personal",
+   "tier": "B",
+   "state": "live",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/quire",
+   "visibility": "public",
+   "health": "/api/health",
+   "status": "quire",
+   "kb": "quire",
+   "private_watch": true,
+   "mission_control": true,
+   "home": {
+    "section": "research",
+    "icon": "📝",
+    "blurb": "Writing, notes and things being built — the public end of Quire, with an RSS feed.",
+    "name": "Blog"
+   }
+  },
+  {
+   "slug": "crossword-call",
+   "name": "Crossword Call",
+   "url": "https://call.joelmharvey.com",
+   "group": "personal",
+   "tier": "B",
+   "state": "live",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/projects",
+   "path": "crossword-call",
+   "visibility": "private",
+   "health": "/api/health/live",
+   "status": "projects",
+   "kb": "crossword-call",
+   "private_watch": true,
+   "mission_control": true
+  },
+  {
+   "slug": "job-scout",
+   "name": "Job Scout",
+   "url": "https://scout.joelmharvey.com",
+   "group": "personal",
+   "tier": "A",
+   "state": "live",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/myowncv",
+   "visibility": "invite",
+   "deep_health": "/api/health",
+   "status": "myowncv",
+   "kb": "myowncv",
+   "private_watch": true,
+   "mission_control": {
+    "slug": "myowncv"
+   },
+   "home": {
+    "section": "tools",
+    "icon": "🔭",
+    "blurb": "A job search assistant, a login each — it watches the jobs pages you choose and drafts the application documents."
+   }
+  },
+  {
+   "slug": "shinyashimada",
+   "name": "shinyashimada.com",
+   "url": "https://shinyashimada.com",
+   "group": "personal",
+   "tier": "B",
+   "state": "live",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/shinyashimada.com",
+   "visibility": "public",
+   "deep_health": "/api/health",
+   "status": "shinyashimada.com",
+   "private_watch": true,
+   "mission_control": true,
+   "home": {
+    "section": "ventures",
+    "icon": "🌸",
+    "blurb": "Shin's own corner of the web — home of the plant journal and the croissant hunt."
+   }
+  },
+  {
+   "slug": "cbt",
+   "name": "Reflection sessions (CBT prototype)",
+   "url": "https://cbt.joelmharvey.com",
+   "group": "personal",
+   "tier": null,
+   "state": "live",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/cbt",
+   "visibility": "invite",
+   "health": "/health",
+   "deep_health": "/health/ready",
+   "status": "cbt",
+   "home": {
+    "section": "research",
+    "icon": "🌱",
+    "blurb": "Structured reflection sessions by text, one step at a time — a prototype in a small invited test. Ask for an invite.",
+    "name": "Reflection sessions"
+   }
+  },
+  {
+   "slug": "adata",
+   "name": "A day at the aces",
+   "url": "https://adata.joelmharvey.com",
+   "group": "personal",
+   "tier": null,
+   "state": "live",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/adata",
+   "visibility": "public",
+   "health": "/api/health/live",
+   "status": "adata",
+   "home": {
+    "section": "daily",
+    "icon": "🏇",
+    "blurb": "A card-racing game: the four aces run as racehorses, with spoken commentary. Open a room and everyone plays on their own phone. Play chips only."
+   }
+  },
+  {
+   "slug": "ana",
+   "name": "Crossword helper",
+   "url": "https://ana.joelmharvey.com",
+   "group": "personal",
+   "tier": null,
+   "state": "live",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/ana",
+   "visibility": "public",
+   "home": {
+    "section": "tools",
+    "icon": "🧩",
+    "blurb": "Anagram solver, dictionary, thesaurus and cryptic crossword tools on one page."
+   }
+  },
+  {
+   "slug": "xe",
+   "name": "Nine Currency Converter",
+   "url": "https://xe.joelmharvey.com",
+   "group": "personal",
+   "tier": null,
+   "state": "live",
+   "server": "apps-01",
+   "visibility": "public",
+   "home": {
+    "section": "tools",
+    "icon": "💱",
+    "blurb": "Type an amount in any of nine currencies and see the other eight at once, with a rate chart — daily reference rates."
+   }
+  },
+  {
+   "slug": "tara",
+   "name": "Tara",
+   "url": "https://tara.joelmharvey.com",
+   "group": "personal",
+   "tier": null,
+   "state": "paused",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/tara",
+   "visibility": "private",
+   "status": "tara"
+  },
+  {
+   "slug": "home-page",
+   "name": "joelmharvey.com",
+   "url": "https://www.joelmharvey.com",
+   "group": "personal",
+   "tier": null,
+   "state": "live",
+   "server": "github-pages",
+   "repo": "JoelMHarvey/GitHub.io",
+   "visibility": "public",
+   "mission_control": {
+    "slug": "site"
+   }
+  }
+ ]
+}

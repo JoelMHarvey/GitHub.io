@@ -1,0 +1,85 @@
+# Is the home page's app list what the app registry generates?
+#
+# The registry is registry/apps.yaml in the private repo JoelMHarvey/fleet: the
+# one list of what Joel runs. Every entry in index.html with data-app is written
+# from the registry's copy in .github/registry/fleet/ by
+# .github/registry/generate.sh. The "page" job fails if the page was edited by
+# hand or is behind that copy. It needs no secret.
+#
+# The "copy" job asks whether .github/registry/fleet/ is still the fleet repo's
+# current one. That needs FLEET_READ_KEY, the private half of a read-only
+# deploy key on JoelMHarvey/fleet. Without the secret it is skipped (grey, not
+# green) and the run carries a warning that says so.
+name: registry-drift
+
+on:
+  push:
+    branches: [master]
+    paths: [index.html, .github/registry/**, .github/workflows/registry-drift.yml]
+  pull_request:
+    paths: [index.html, .github/registry/**, .github/workflows/registry-drift.yml]
+  schedule:
+    - cron: '53 6 * * 1'   # Mondays, UTC: catches a registry change nobody copied here
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  page:
+    name: the home page is what the registry generates
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: The app entries are as generated
+        run: bash .github/registry/generate.sh --check
+      - name: The generator's own tests
+        run: python3 .github/registry/test_home.py
+
+  key:
+    name: is FLEET_READ_KEY set?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      present: ${{ steps.look.outputs.present }}
+    steps:
+      - id: look
+        env:
+          FLEET_READ_KEY: ${{ secrets.FLEET_READ_KEY }}
+        run: |
+          if [ -n "$FLEET_READ_KEY" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+            echo "The FLEET_READ_KEY secret is set." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=The registry's copy was NOT compared with the fleet repo::The FLEET_READ_KEY secret is not set. See .github/registry/README.md, 'Is the copy current?'."
+            echo "The \`FLEET_READ_KEY\` secret is not set, so the copy in \`.github/registry/fleet/\` was not compared with the fleet repo and the \`copy\` job was skipped. This run says nothing about whether the copy is current." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  copy:
+    name: the registry's copy is current
+    needs: key
+    if: needs.key.outputs.present == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: JoelMHarvey/fleet
+          ssh-key: ${{ secrets.FLEET_READ_KEY }}
+          path: fleet-main
+      - name: Compare
+        run: |
+          rc=0
+          cmp fleet-main/scripts/registry.py .github/registry/fleet/scripts/registry.py || rc=1
+          cmp fleet-main/registry/apps.json .github/registry/fleet/registry/apps.json || rc=1
+          cmp fleet-main/registry/known-drift.json .github/registry/fleet/registry/known-drift.json || rc=1
+          if [ "$rc" != 0 ]; then
+            echo "::error::The registry changed in the fleet repo. Run .github/registry/update.sh <fleet clone>, run .github/registry/generate.sh, and commit."
+          fi
+          exit $rc

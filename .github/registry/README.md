@@ -1,0 +1,30 @@
+# The home page and the app registry
+
+The app entries on `index.html` are written from the app registry
+(`registry/apps.yaml` in JoelMHarvey/fleet), not typed here. A copy of the
+registry is in `fleet/`.
+
+| To | Do |
+|---|---|
+| Change an app's name, address, icon or words | Change its `home` block in the registry, then `update.sh <fleet clone>` and `generate.sh` here |
+| Add an app | Give it a `home` block in the registry (section, icon, blurb), then the same two commands. It appears at the end of its section |
+| Take an app off | Remove its `home` block, then the same two commands |
+| Reorder | Move the entry in `index.html`. The generator keeps the page's order |
+| Add a link that is not an app (a page of this site) | Write it in `index.html` with no `data-app`. The generator leaves it alone |
+
+`generate.sh --check` is what CI runs: it fails when the page is not what
+the registry generates.
+
+## Status dots
+
+An entry gets `data-dot` only when the registry says the app is public, live
+and checked by the public Watch. The script at the foot of `index.html`
+reads https://watch.robinofloxley.com/status.json and draws a dot for those
+entries: green answering, amber slow, red not answering. If the feed does
+not answer, no dot is drawn. Private and invite-only apps never get one.
+
+## Is the copy current?
+
+The `copy` job in `registry-drift.yml` compares `fleet/` with the fleet repo.
+It needs the secret `FLEET_READ_KEY` (the private half of a read-only deploy
+key on JoelMHarvey/fleet). Without it the job is skipped and says so.

@@ -123,5 +123,7 @@ misconfigured deployment returns 500 rather than serving the cost model.
   links are `rel="nofollow"` like the Ops ones.
 - **Ops** section — the private tools, hosted on Vercel, not part of this
   site, each behind its own login: **Mission Control** (see above),
-  **Listening Post** (`listen.joelmharvey.com`) and **Outreach**
-  (`outreach.joelmharvey.com`). All three live in the `projects` repo.
+  **Listening Post** (`listen.joelmharvey.com`). Both live in the `projects`
+  repo. **Outreach** (`outreach.joelmharvey.com`, MyOwnReach's old address)
+  came off the page on 15 Dec 2026: it is paused. The name still resolves,
+  for links in mail already sent.

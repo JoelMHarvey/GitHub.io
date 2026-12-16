@@ -1,4 +1,17 @@
 {
+ "servers": [
+  {
+   "name": "apps-01",
+   "role": "active",
+   "runs": "apps",
+   "address": "DEPLOY_HOST"
+  },
+  {
+   "name": "lk-01",
+   "role": "active",
+   "runs": "livekit"
+  }
+ ],
  "apps": [
   {
    "slug": "myownsession",
@@ -10,6 +23,17 @@
    "server": "apps-01",
    "repo": "JoelMHarvey/faresay",
    "visibility": "public",
+   "deploy": [
+    {
+     "name": "myownsession",
+     "route": "none"
+    },
+    {
+     "name": "myownsession-staging",
+     "label": "staging",
+     "route": "merge"
+    }
+   ],
    "health": "/api/health",
    "deep_health": "/api/health/db",
    "support_api": true,
@@ -47,6 +71,10 @@
    "server": "apps-01",
    "repo": "JoelMHarvey/fair-do",
    "visibility": "public",
+   "deploy": {
+    "name": "myownedu",
+    "route": "merge"
+   },
    "health": "/api/health/live",
    "deep_health": "/api/health",
    "support_api": true,
@@ -84,6 +112,17 @@
    "server": "apps-01",
    "repo": "JoelMHarvey/myownteach",
    "visibility": "public",
+   "deploy": [
+    {
+     "name": "myownteach",
+     "route": "merge"
+    },
+    {
+     "name": "myownteach-staging",
+     "label": "staging",
+     "route": "none"
+    }
+   ],
    "health": "/api/health/live",
    "deep_health": "/api/health",
    "support_api": true,
@@ -113,6 +152,18 @@
    "repo": "JoelMHarvey/projects",
    "path": "mens-health-research",
    "visibility": "public",
+   "deploy": [
+    {
+     "name": "mens-health-research",
+     "route": "merge"
+    },
+    {
+     "name": "myownarc-marketing",
+     "label": "marketing site",
+     "route": "none",
+     "path": "myownarc-marketing"
+    }
+   ],
    "health": "/api/health/live",
    "deep_health": "/api/health",
    "support_api": true,
@@ -144,6 +195,10 @@
    "server": "apps-01",
    "repo": "JoelMHarvey/myownmenu",
    "visibility": "public",
+   "deploy": {
+    "name": "myownmenu",
+    "route": "merge"
+   },
    "health": "/api/health/live",
    "deep_health": "/api/health",
    "support_api": false,
@@ -177,6 +232,10 @@
    "server": "apps-01",
    "repo": "JoelMHarvey/myowntrader",
    "visibility": "public",
+   "deploy": {
+    "name": "myowntrader",
+    "route": "merge"
+   },
    "health": "/api/health/live",
    "deep_health": "/healthz",
    "support_api": false,
@@ -204,6 +263,10 @@
    "server": "apps-01",
    "repo": "JoelMHarvey/myownreach",
    "visibility": "public",
+   "deploy": {
+    "name": "myownreach",
+    "route": "merge"
+   },
    "health": "/api/health/live",
    "deep_health": "/healthz",
    "support_api": false,
@@ -231,6 +294,10 @@
    "server": "apps-01",
    "repo": "JoelMHarvey/myownlarder",
    "visibility": "public",
+   "deploy": {
+    "name": "myownlarder",
+    "route": "merge"
+   },
    "health": "/api/health/live",
    "deep_health": "/healthz",
    "support_api": false,
@@ -258,6 +325,10 @@
    "server": "apps-01",
    "repo": "JoelMHarvey/myownpurse",
    "visibility": "public",
+   "deploy": {
+    "name": "myownpurse",
+    "route": "merge"
+   },
    "health": "/api/health",
    "deep_health": "/api/health/db",
    "support_api": false,
@@ -285,6 +356,17 @@
    "server": "apps-01",
    "repo": "JoelMHarvey/myownstudio",
    "visibility": "public",
+   "deploy": [
+    {
+     "name": "myownstudio",
+     "route": "hand"
+    },
+    {
+     "name": "myownstudio-staging",
+     "label": "staging",
+     "route": "hand"
+    }
+   ],
    "health": "/healthz",
    "support_api": false,
    "status": "myownstudio",
@@ -302,6 +384,10 @@
    "server": "apps-01",
    "repo": "JoelMHarvey/robinofloxley",
    "visibility": "public",
+   "deploy": {
+    "name": "robinofloxley",
+    "route": "files"
+   },
    "support_api": false,
    "status": "robinofloxley",
    "console": true
@@ -317,6 +403,10 @@
    "repo": "JoelMHarvey/robinofloxley",
    "path": "console",
    "visibility": "private",
+   "deploy": {
+    "name": "console",
+    "route": "merge"
+   },
    "deep_health": "/healthz",
    "status": "robinofloxley",
    "private_watch": true,
@@ -335,6 +425,10 @@
    "repo": "JoelMHarvey/robinofloxley",
    "path": "watch",
    "visibility": "public",
+   "deploy": {
+    "name": "watch",
+    "route": "wrangler"
+   },
    "health": "/status.json",
    "status": "robinofloxley",
    "private_watch": {
@@ -359,6 +453,10 @@
    "repo": "JoelMHarvey/projects",
    "path": "ops",
    "visibility": "private",
+   "deploy": {
+    "name": "ops",
+    "route": "merge"
+   },
    "deep_health": "/api/health",
    "status": "projects",
    "kb": "mission-control",
@@ -431,6 +529,10 @@
    "server": "apps-01",
    "repo": "JoelMHarvey/tuck",
    "visibility": "private",
+   "deploy": {
+    "name": "tuck",
+    "route": "hand"
+   },
    "deep_health": "/health/ready",
    "status": "tuck",
    "kb": "tuck",
@@ -452,6 +554,10 @@
    "server": "apps-01",
    "repo": "JoelMHarvey/airgap-life",
    "visibility": "public",
+   "deploy": {
+    "name": "airgap",
+    "route": "merge"
+   },
    "deep_health": "/api/health",
    "support_api": true,
    "status": "airgap-next",
@@ -478,6 +584,10 @@
    "server": "apps-01",
    "repo": "JoelMHarvey/vibecheck",
    "visibility": "public",
+   "deploy": {
+    "name": "psychosecurity",
+    "route": "merge"
+   },
    "health": "/api/health",
    "status": "vibecheck",
    "kb": "vibecheck",
@@ -501,6 +611,10 @@
    "server": "apps-01",
    "repo": "JoelMHarvey/mettaisbetter",
    "visibility": "public",
+   "deploy": {
+    "name": "mettaisbetter",
+    "route": "hand"
+   },
    "health": "/api/health/live",
    "status": "mettaisbetter",
    "kb": "mettaisbetter",
@@ -522,6 +636,10 @@
    "server": "apps-01",
    "repo": "JoelMHarvey/seasonedbeings",
    "visibility": "public",
+   "deploy": {
+    "name": "seasonedbeings",
+    "route": "merge"
+   },
    "health": "/api/health",
    "support_api": false,
    "status": "seasonedbeings",
@@ -548,6 +666,10 @@
    "server": "apps-01",
    "repo": "JoelMHarvey/myownlingo",
    "visibility": "invite",
+   "deploy": {
+    "name": "myownlingo",
+    "route": "merge"
+   },
    "deep_health": "/api/health",
    "support_api": false,
    "status": "myownlingo",
@@ -573,6 +695,10 @@
    "server": "apps-01",
    "repo": "JoelMHarvey/mttx",
    "visibility": "invite",
+   "deploy": {
+    "name": "mttx",
+    "route": "hand"
+   },
    "deep_health": "/api/health",
    "status": "mttx",
    "kb": "mttx",
@@ -652,6 +778,10 @@
    "server": "apps-01",
    "repo": "JoelMHarvey/tell-lifeline",
    "visibility": "invite",
+   "deploy": {
+    "name": "tell-lifeline",
+    "route": "merge"
+   },
    "status": "tell-lifeline",
    "kb": "tell-lifeline"
   },
@@ -665,6 +795,10 @@
    "server": "apps-01",
    "repo": "JoelMHarvey/tell-lifeline",
    "visibility": "invite",
+   "deploy": {
+    "name": "tell-scheduler",
+    "route": "merge"
+   },
    "status": "tell-lifeline",
    "kb": "tell-lifeline"
   },
@@ -679,6 +813,10 @@
    "repo": "JoelMHarvey/projects",
    "path": "eigo",
    "visibility": "invite",
+   "deploy": {
+    "name": "eigo",
+    "route": "merge"
+   },
    "deep_health": "/api/health",
    "support_api": false,
    "status": "projects",
@@ -711,6 +849,10 @@
    "repo": "JoelMHarvey/projects",
    "path": "nihongo",
    "visibility": "invite",
+   "deploy": {
+    "name": "nihongo",
+    "route": "merge"
+   },
    "deep_health": "/api/health",
    "support_api": false,
    "status": "projects",
@@ -743,6 +885,10 @@
    "repo": "JoelMHarvey/projects",
    "path": "listening",
    "visibility": "private",
+   "deploy": {
+    "name": "listening",
+    "route": "merge"
+   },
    "deep_health": "/api/health",
    "status": "projects",
    "private_watch": true,
@@ -765,6 +911,10 @@
    "server": "apps-01",
    "repo": "JoelMHarvey/quire",
    "visibility": "private",
+   "deploy": {
+    "name": "quire",
+    "route": "merge"
+   },
    "deep_health": "/api/health",
    "status": "quire",
    "kb": "quire",
@@ -786,6 +936,11 @@
    "server": "apps-01",
    "repo": "JoelMHarvey/quire",
    "visibility": "public",
+   "deploy": {
+    "name": "blog",
+    "route": "merge",
+    "path": "blog"
+   },
    "health": "/api/health",
    "status": "quire",
    "kb": "quire",
@@ -809,11 +964,32 @@
    "repo": "JoelMHarvey/projects",
    "path": "crossword-call",
    "visibility": "private",
+   "deploy": {
+    "name": "crossword-call",
+    "route": "merge"
+   },
    "health": "/api/health/live",
    "status": "projects",
    "kb": "crossword-call",
    "private_watch": true,
    "mission_control": true
+  },
+  {
+   "slug": "talk",
+   "name": "Talk",
+   "url": "https://talk.joelmharvey.com",
+   "group": "personal",
+   "tier": null,
+   "state": "live",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/projects",
+   "path": "talk/web",
+   "visibility": "invite",
+   "deploy": {
+    "name": "talk",
+    "route": "merge"
+   },
+   "health": "/api/health/live"
   },
   {
    "slug": "job-scout",
@@ -825,6 +1001,10 @@
    "server": "apps-01",
    "repo": "JoelMHarvey/myowncv",
    "visibility": "invite",
+   "deploy": {
+    "name": "jobscout",
+    "route": "hand"
+   },
    "deep_health": "/api/health",
    "status": "myowncv",
    "kb": "myowncv",
@@ -848,6 +1028,10 @@
    "server": "apps-01",
    "repo": "JoelMHarvey/shinyashimada.com",
    "visibility": "public",
+   "deploy": {
+    "name": "shinyashimada",
+    "route": "hand"
+   },
    "deep_health": "/api/health",
    "status": "shinyashimada.com",
    "private_watch": true,
@@ -868,6 +1052,10 @@
    "server": "apps-01",
    "repo": "JoelMHarvey/cbt",
    "visibility": "invite",
+   "deploy": {
+    "name": "cbt",
+    "route": "hand"
+   },
    "health": "/health",
    "deep_health": "/health/ready",
    "status": "cbt",
@@ -889,6 +1077,10 @@
    "server": "apps-01",
    "repo": "JoelMHarvey/adata",
    "visibility": "public",
+   "deploy": {
+    "name": "adata",
+    "route": "files"
+   },
    "health": "/api/health/live",
    "status": "adata",
    "private_watch": true,
@@ -908,6 +1100,10 @@
    "server": "apps-01",
    "repo": "JoelMHarvey/ana",
    "visibility": "public",
+   "deploy": {
+    "name": "ana",
+    "route": "files"
+   },
    "home": {
     "section": "tools",
     "icon": "🧩",
@@ -923,6 +1119,10 @@
    "state": "live",
    "server": "apps-01",
    "visibility": "public",
+   "deploy": {
+    "name": "xe",
+    "route": "files"
+   },
    "home": {
     "section": "tools",
     "icon": "💱",

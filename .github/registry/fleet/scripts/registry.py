@@ -30,6 +30,9 @@
   `emit home <file>` writes the home page's list: every app with a `home`
   block, in registry order, with its section, icon and words.
 
+  `emit deploys <file>` writes Mission Control's Deploys list: a row per
+  thing that is deployed (an app's `deploy` block), and the servers.
+
 Consumers: watch, private-watch, mission-control, console.
 Needs PyYAML (pip install pyyaml) for everything except `check` and `view`,
 which read apps.json when PyYAML is missing.
@@ -56,7 +59,7 @@ BLOCKS = {"watch": "watch", "private-watch": "private_watch",
 FIELDS = {
     "slug", "name", "url", "site", "group", "tier", "state", "server", "repo", "path",
     "visibility", "health", "deep_health", "support_api", "status", "kb", "owner_door",
-    "heartbeats", "watch", "private_watch", "mission_control", "console", "home",
+    "heartbeats", "watch", "private_watch", "mission_control", "console", "home", "deploy",
 }
 REQUIRED = ("slug", "name", "url", "group", "tier", "state", "server", "visibility")
 BLOCK_KEYS = {
@@ -66,14 +69,20 @@ BLOCK_KEYS = {
     "console": {"slug", "name", "url", "repo", "family"},
     "home": {"section", "icon", "blurb", "name", "url"},
 }
+DEPLOY_KEYS = {"name", "route", "mode", "label", "path", "branch"}
+DEPLOY_ROUTES = {"merge", "hand", "files", "wrangler", "none"}
+DEPLOY_MODES = {"auto", "button"}
+SERVER_KEYS = {"name", "role", "runs", "address"}
+SERVER_ROLES = {"active", "standby"}
+VARIABLE = re.compile(r"^[A-Z][A-Z0-9_]*$")
 HOME_SECTIONS = ("ventures", "family", "research", "shin", "daily", "tools", "ops")
 SLUG = re.compile(r"^[a-z0-9][a-z0-9.-]*$")
 # Things that must never be written here (kb/MAINTAINING.md): addresses and secrets.
 FORBIDDEN = re.compile(r"\b\d{1,3}(\.\d{1,3}){3}\b|(sk|pk|rk)_(live|test)_|ghp_|gho_|-----BEGIN")
 
 
-def load():
-    """The registry's apps, from apps.yaml when PyYAML is here, else apps.json."""
+def document():
+    """The whole registry, from apps.yaml when PyYAML is here, else apps.json."""
     try:
         import yaml
     except ImportError:
@@ -81,8 +90,24 @@ def load():
     if yaml is None or not YAML.exists():   # a vendored copy carries apps.json only
         if not JSON.exists():
             sys.exit("registry/apps.json is missing, and apps.yaml cannot be read without PyYAML.")
-        return json.loads(JSON.read_text(encoding="utf-8"))["apps"]
-    return yaml.safe_load(YAML.read_text(encoding="utf-8"))["apps"]
+        return json.loads(JSON.read_text(encoding="utf-8"))
+    return yaml.safe_load(YAML.read_text(encoding="utf-8"))
+
+
+def load():
+    """The registry's apps."""
+    return document()["apps"]
+
+
+def servers():
+    """The registry's servers: [{name, role, runs, address}]."""
+    return document().get("servers") or []
+
+
+def built():
+    """apps.json, as `build` writes it."""
+    doc = document()
+    return json.dumps({"servers": doc.get("servers") or [], "apps": doc["apps"]}, ensure_ascii=False, indent=1) + "\n"
 
 
 def block(app, key):
@@ -210,9 +235,65 @@ def view_home(apps):
     return out
 
 
+def deploys_of(app):
+    """An app's deploy entries: `deploy` is one mapping or a list of them."""
+    d = app.get("deploy")
+    return [] if not d else d if isinstance(d, list) else [d]
+
+
+def view_deploys(apps):
+    """One row per thing that is deployed, for Mission Control's Deploys page:
+    its name on the server, the repo, folder and branch it comes from, how it
+    gets there and the mode it starts in. Written only, like the router view."""
+    out = []
+    for a in apps:
+        for d in deploys_of(a):
+            label = d.get("label", "")
+            repo = a.get("repo") or ""
+            out.append({"app": d["name"], "slug": a["slug"], "name": a["name"] + (f" ({label})" if label else ""),
+                        "repo": repo, "path": d.get("path", a.get("path", "")) or "",
+                        "branch": d.get("branch", "master" if repo == "JoelMHarvey/projects" else "main"),
+                        "route": d["route"], "mode": d.get("mode", "auto"),
+                        "server": a["server"], "state": a["state"]})
+    return out
+
+
+def deploy_errors(apps):
+    """What is wrong with the deploy blocks and the servers list."""
+    errors, names = [], {}
+    for a in apps:
+        for d in deploys_of(a):
+            if not isinstance(d, dict) or not SLUG.match(str(d.get("name", ""))):
+                errors.append(f"{a['slug']}: deploy needs a name (its folder under /srv)")
+                continue
+            for f in d:
+                if f not in DEPLOY_KEYS:
+                    errors.append(f"{a['slug']}: unknown key `{f}` in deploy")
+            if d.get("route") not in DEPLOY_ROUTES:
+                errors.append(f"{a['slug']}: deploy route `{d.get('route')}` is not one of {sorted(DEPLOY_ROUTES)}")
+            if d.get("mode", "auto") not in DEPLOY_MODES:
+                errors.append(f"{a['slug']}: deploy mode `{d['mode']}` is not one of {sorted(DEPLOY_MODES)}")
+            if d["name"] in names:
+                errors.append(f"{a['slug']}: deploy name `{d['name']}` is already used by {names[d['name']]}")
+            names[d["name"]] = a["slug"]
+            if d.get("route") == "merge" and not a.get("repo"):
+                errors.append(f"{a['slug']}: deploys on merge but has no repo")
+    listed = set()
+    for s in servers():
+        if not set(s) <= SERVER_KEYS or s.get("role") not in SERVER_ROLES or s.get("name") in listed:
+            errors.append(f"servers: `{s.get('name')}` needs a name of its own, a role from {sorted(SERVER_ROLES)}, and only {sorted(SERVER_KEYS)}")
+        if s.get("address") and not VARIABLE.match(s["address"]):
+            errors.append(f"servers: {s.get('name')}'s address is the NAME of a repository variable, never the address")
+        listed.add(s.get("name"))
+    for a in apps:
+        if deploys_of(a) and a["server"] in ("apps-01", "lk-01") and a["server"] not in listed:
+            errors.append(f"{a['slug']}: its server {a['server']} is not in the servers list")
+    return errors
+
+
 VIEWS = {"home": (view_home, "slug"), "watch": (view_watch, "id"), "private-watch": (view_private_watch, "id"),
          "mission-control": (view_mission_control, "slug"), "console": (view_console, "slug"),
-         "router": (view_router, "slug")}
+         "router": (view_router, "slug"), "deploys": (view_deploys, "app")}
 
 
 def normalise(consumer, rows):
@@ -320,9 +401,9 @@ def validate():
             if r[key] in ids[c]:
                 errors.append(f"{c}: `{r[key]}` appears twice")
             ids[c][r[key]] = True
-    built = json.dumps({"apps": apps}, ensure_ascii=False, indent=1) + "\n"
-    if not JSON.exists() or JSON.read_text(encoding="utf-8") != built:
+    if not JSON.exists() or JSON.read_text(encoding="utf-8") != built():
         errors.append("registry/apps.json is out of step: run `python3 scripts/registry.py build`")
+    errors += deploy_errors(apps)
     for k in known():
         if k["consumer"] not in CONSUMERS:
             errors.append(f"known-drift.json: unknown consumer `{k['consumer']}`")
@@ -333,7 +414,7 @@ def validate():
 
 
 def build():
-    JSON.write_text(json.dumps({"apps": load()}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    JSON.write_text(built(), encoding="utf-8")
     print(f"wrote {JSON.relative_to(ROOT)}")
 
 
@@ -380,7 +461,10 @@ def emitted(consumer, path):
         lines = ["// " + g for g in GENERATED] + ["export const APPS = ["]
         lines += ["  " + json.dumps(r, ensure_ascii=False) + "," for r in rows]
         return "\n".join(lines + ["]"]) + "\n"
-    return json.dumps({"generated": " ".join(GENERATED), "apps": rows}, ensure_ascii=False, indent=1) + "\n"
+    doc = {"generated": " ".join(GENERATED), "apps": rows}
+    if consumer == "deploys":
+        doc["servers"] = servers()
+    return json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
 
 
 def emit(consumer, path, check_only=False):

@@ -803,6 +803,27 @@
    "kb": "tell-lifeline"
   },
   {
+   "slug": "myowncloth",
+   "name": "MyOwnCloth",
+   "url": "https://myowncloth.com",
+   "group": "venture",
+   "tier": null,
+   "state": "live",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/myowncloth",
+   "visibility": "public",
+   "deploy": {
+    "name": "myowncloth",
+    "route": "hand"
+   },
+   "status": "myowncloth",
+   "home": {
+    "section": "ventures",
+    "icon": "🧵",
+    "blurb": "A private size card in five regions' sizes, and sewing patterns drafted from your own measurements, ready to send to a tailor."
+   }
+  },
+  {
    "slug": "eigo",
    "name": "eigo (英語ゲーム)",
    "url": "https://eigo.joelmharvey.com",
@@ -1127,6 +1148,28 @@
     "section": "tools",
     "icon": "💱",
     "blurb": "Type an amount in any of nine currencies and see the other eight at once, with a rate chart — daily reference rates."
+   }
+  },
+  {
+   "slug": "songswap",
+   "name": "Song Swap",
+   "url": "https://songswap.joelmharvey.com",
+   "group": "personal",
+   "tier": null,
+   "state": "live",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/songswap",
+   "visibility": "invite",
+   "deploy": {
+    "name": "songswap",
+    "route": "hand"
+   },
+   "health": "/api/health",
+   "status": "songswap",
+   "home": {
+    "section": "daily",
+    "icon": "🎶",
+    "blurb": "Two people in different places take turns playing each other songs, in sync, each pick hidden until it starts. YouTube or Spotify. Ask for an invite."
    }
   },
   {

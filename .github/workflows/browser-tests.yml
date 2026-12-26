@@ -1,0 +1,47 @@
+# Do the pages still work in a browser?
+#
+# Serves the site as it is and drives it with Chromium (tests/*.mjs). Every
+# outside service the pages call is stubbed in the tests, so a red tick means
+# the page, not somebody else's server. Needs no secret and publishes nothing.
+name: browser-tests
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser:
+    name: the pages in Chromium
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # The site has no package.json, so the version is pinned here.
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.65.1
+          npx playwright install --with-deps chromium
+      - name: Serve the site
+        run: |
+          python3 -m http.server 8901 --bind 127.0.0.1 > /dev/null 2>&1 &
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 -o /dev/null http://127.0.0.1:8901/
+      - name: Quizzes
+        run: node tests/quiz.mjs
+      - name: Library
+        if: ${{ !cancelled() }}
+        run: node tests/library.mjs
+      - name: Tokyo
+        if: ${{ !cancelled() }}
+        run: node tests/tokyo.mjs

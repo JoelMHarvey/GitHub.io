@@ -359,12 +359,13 @@
    "deploy": [
     {
      "name": "myownstudio",
-     "route": "hand"
+     "route": "merge",
+     "mode": "button"
     },
     {
      "name": "myownstudio-staging",
      "label": "staging",
-     "route": "hand"
+     "route": "merge"
     }
    ],
    "health": "/healthz",
@@ -386,7 +387,8 @@
    "visibility": "public",
    "deploy": {
     "name": "robinofloxley",
-    "route": "files"
+    "route": "merge",
+    "mode": "button"
    },
    "support_api": false,
    "status": "robinofloxley",
@@ -531,7 +533,8 @@
    "visibility": "private",
    "deploy": {
     "name": "tuck",
-    "route": "hand"
+    "route": "merge",
+    "mode": "button"
    },
    "deep_health": "/health/ready",
    "status": "tuck",
@@ -613,7 +616,7 @@
    "visibility": "public",
    "deploy": {
     "name": "mettaisbetter",
-    "route": "hand"
+    "route": "merge"
    },
    "health": "/api/health/live",
    "status": "mettaisbetter",
@@ -697,7 +700,7 @@
    "visibility": "invite",
    "deploy": {
     "name": "mttx",
-    "route": "hand"
+    "route": "merge"
    },
    "deep_health": "/api/health",
    "status": "mttx",
@@ -746,6 +749,7 @@
    "visibility": "public",
    "support_api": false,
    "status": "lonelybirds",
+   "kb": "small-ventures",
    "mission_control": true,
    "console": {
     "family": false
@@ -766,7 +770,8 @@
    "server": "apps-01",
    "repo": "JoelMHarvey/talktosanta-next",
    "visibility": "public",
-   "status": "talktosanta-next"
+   "status": "talktosanta-next",
+   "kb": "small-ventures"
   },
   {
    "slug": "tell-lifeline",
@@ -814,13 +819,33 @@
    "visibility": "public",
    "deploy": {
     "name": "myowncloth",
-    "route": "hand"
+    "route": "merge",
+    "mode": "button"
    },
    "status": "myowncloth",
+   "kb": "myowncloth",
    "home": {
     "section": "ventures",
     "icon": "🧵",
     "blurb": "A private size card in five regions' sizes, and sewing patterns drafted from your own measurements, ready to send to a tailor."
+   }
+  },
+  {
+   "slug": "myownsos",
+   "name": "MyOwnSOS",
+   "url": "https://myownsos.com",
+   "group": "family",
+   "tier": null,
+   "state": "live",
+   "server": "cloudflare",
+   "repo": "JoelMHarvey/sos",
+   "visibility": "public",
+   "status": "sos",
+   "kb": "myownsos",
+   "home": {
+    "section": "family",
+    "icon": "🆘",
+    "blurb": "A breathing guide for moments of panic, free to use with no sign-up. Also a practice run of a family help button: drills only, it can't call for real help."
    }
   },
   {
@@ -1006,11 +1031,18 @@
    "repo": "JoelMHarvey/projects",
    "path": "talk/web",
    "visibility": "invite",
+   "status": "projects",
+   "kb": "small-tools",
    "deploy": {
     "name": "talk",
     "route": "merge"
    },
-   "health": "/api/health/live"
+   "health": "/api/health/live",
+   "home": {
+    "section": "daily",
+    "icon": "💬",
+    "blurb": "A two-person video call between English and Japanese, with live translated subtitles. Join by link or QR code. Ask for an invite."
+   }
   },
   {
    "slug": "job-scout",
@@ -1024,7 +1056,7 @@
    "visibility": "invite",
    "deploy": {
     "name": "jobscout",
-    "route": "hand"
+    "route": "merge"
    },
    "deep_health": "/api/health",
    "status": "myowncv",
@@ -1051,10 +1083,12 @@
    "visibility": "public",
    "deploy": {
     "name": "shinyashimada",
-    "route": "hand"
+    "route": "merge",
+    "mode": "button"
    },
    "deep_health": "/api/health",
    "status": "shinyashimada.com",
+   "kb": "personal-small",
    "private_watch": true,
    "mission_control": true,
    "home": {
@@ -1075,11 +1109,12 @@
    "visibility": "invite",
    "deploy": {
     "name": "cbt",
-    "route": "hand"
+    "route": "merge"
    },
    "health": "/health",
    "deep_health": "/health/ready",
    "status": "cbt",
+   "kb": "cbt",
    "private_watch": true,
    "home": {
     "section": "research",
@@ -1100,10 +1135,12 @@
    "visibility": "public",
    "deploy": {
     "name": "adata",
-    "route": "files"
+    "route": "merge",
+    "mode": "button"
    },
    "health": "/api/health/live",
    "status": "adata",
+   "kb": "personal-small",
    "private_watch": true,
    "home": {
     "section": "daily",
@@ -1121,14 +1158,60 @@
    "server": "apps-01",
    "repo": "JoelMHarvey/ana",
    "visibility": "public",
+   "status": "ana",
+   "kb": "small-tools",
    "deploy": {
     "name": "ana",
-    "route": "files"
+    "route": "merge"
    },
    "home": {
     "section": "tools",
     "icon": "🧩",
     "blurb": "Anagram solver, dictionary, thesaurus and cryptic crossword tools on one page."
+   }
+  },
+  {
+   "slug": "4lang",
+   "name": "Four languages",
+   "url": "https://4lang.joelmharvey.com",
+   "group": "personal",
+   "tier": "C",
+   "state": "live",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/4lang",
+   "visibility": "public",
+   "status": "4lang",
+   "kb": "small-tools",
+   "deploy": {
+    "name": "4lang",
+    "route": "merge"
+   },
+   "home": {
+    "section": "daily",
+    "icon": "🌏",
+    "blurb": "One sentence in English, Japanese, Italian and Spanish, side by side, casual or polite. Needs an access key."
+   }
+  },
+  {
+   "slug": "morse",
+   "name": "Morse map",
+   "url": "https://morse.joelmharvey.com",
+   "group": "personal",
+   "tier": "C",
+   "state": "live",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/morse",
+   "visibility": "public",
+   "status": "morse",
+   "kb": "small-tools",
+   "deploy": {
+    "name": "morse",
+    "route": "merge"
+   },
+   "home": {
+    "section": "tools",
+    "icon": "📡",
+    "blurb": "Learn Morse code from a hand-drawn map, by ear or by eye, then chat with a friend in dots and dashes."
    }
   },
   {
@@ -1139,15 +1222,40 @@
    "tier": "C",
    "state": "live",
    "server": "apps-01",
+   "repo": "JoelMHarvey/xe",
    "visibility": "public",
+   "status": "xe",
+   "kb": "small-tools",
    "deploy": {
     "name": "xe",
-    "route": "files"
+    "route": "merge"
    },
    "home": {
     "section": "tools",
     "icon": "💱",
     "blurb": "Type an amount in any of nine currencies and see the other eight at once, with a rate chart — daily reference rates."
+   }
+  },
+  {
+   "slug": "breath",
+   "name": "Breath mirror",
+   "url": "https://breath.joelmharvey.com",
+   "group": "personal",
+   "tier": null,
+   "state": "live",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/breath",
+   "visibility": "public",
+   "status": "breath",
+   "kb": "breath",
+   "deploy": {
+    "name": "breath",
+    "route": "hand"
+   },
+   "home": {
+    "section": "daily",
+    "icon": "🌬️",
+    "blurb": "Your phone's camera shows each breath back to you, with a meditation timer and calming guides. The picture never leaves your phone."
    }
   },
   {
@@ -1162,10 +1270,12 @@
    "visibility": "invite",
    "deploy": {
     "name": "songswap",
-    "route": "hand"
+    "route": "merge",
+    "mode": "button"
    },
    "health": "/api/health",
    "status": "songswap",
+   "kb": "songswap",
    "home": {
     "section": "daily",
     "icon": "🎶",
@@ -1182,7 +1292,8 @@
    "server": "apps-01",
    "repo": "JoelMHarvey/tara",
    "visibility": "private",
-   "status": "tara"
+   "status": "tara",
+   "kb": "tara"
   },
   {
    "slug": "home-page",
@@ -1194,6 +1305,8 @@
    "server": "github-pages",
    "repo": "JoelMHarvey/GitHub.io",
    "visibility": "public",
+   "status": "github.io",
+   "kb": "personal-small",
    "mission_control": {
     "slug": "site"
    }

@@ -244,7 +244,8 @@ def deploys_of(app):
 def view_deploys(apps):
     """One row per thing that is deployed, for Mission Control's Deploys page:
     its name on the server, the repo, folder and branch it comes from, how it
-    gets there and the mode it starts in. Written only, like the router view."""
+    gets there and the mode it starts in, and the app's public address (where
+    Mission Control looks for the app's icon). Written only, like the router view."""
     out = []
     for a in apps:
         for d in deploys_of(a):
@@ -254,7 +255,7 @@ def view_deploys(apps):
                         "repo": repo, "path": d.get("path", a.get("path", "")) or "",
                         "branch": d.get("branch", "master" if repo == "JoelMHarvey/projects" else "main"),
                         "route": d["route"], "mode": d.get("mode", "auto"),
-                        "server": a["server"], "state": a["state"]})
+                        "server": a["server"], "state": a["state"], "url": a.get("url") or ""})
     return out
 
 

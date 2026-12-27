@@ -28,3 +28,6 @@ not answer, no dot is drawn. Private and invite-only apps never get one.
 The `copy` job in `registry-drift.yml` compares `fleet/` with the fleet repo.
 It needs the secret `FLEET_READ_KEY` (the private half of a read-only deploy
 key on JoelMHarvey/fleet). Without it the job is skipped and says so.
+
+The workflow also runs every Monday, and by hand from Actions, registry-drift,
+Run workflow.

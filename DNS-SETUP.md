@@ -1,57 +1,30 @@
 # joelmharvey.com — how the domain reaches this site
 
-**Done, not a to-do.** The apex `joelmharvey.com` is the live name: it is what
-the `CNAME` file holds and what GitHub Pages serves. These are the records
-behind it, for reference if the domain ever has to be rebuilt:
+Since 28 December 2026 this site is served by the edge Caddy on `apps-01`, the
+server the other apps run on, not by GitHub Pages. It moved so that the sign-in
+cookie for `*.joelmharvey.com` reaches no server but that one. The records:
 
 ```
-A     @    185.199.108.153
-A     @    185.199.109.153
-A     @    185.199.110.153
-A     @    185.199.111.153
-AAAA  @    2606:50c0:8000::153
-AAAA  @    2606:50c0:8001::153
-AAAA  @    2606:50c0:8002::153
-AAAA  @    2606:50c0:8003::153
-CNAME www  joelmharvey.github.io
+A     @      <the server's address>
+A     www    <the server's address>
 ```
 
-The `www` record stays: GitHub answers `www.joelmharvey.com` with a 301 to the
-apex, so both names work and only one is canonical. HTTPS is enforced in
-**Settings → Pages**.
+There is no AAAA record. `www` answers with a 301 to the apex, and Caddy renews
+the certificates by itself.
 
-## If the site starts 404ing
+## How a change goes live
 
-A 404 from `server: GitHub.com` on a domain whose settings all look correct
-means Pages has the domain but no published deployment. The usual cause:
+A push to `master` runs the browser tests, and `.github/workflows/deploy.yml`
+then publishes the site. If the site does not answer afterwards, the server
+goes back to the version before. A push that only changes Markdown publishes
+nothing.
 
-> **Making this repo private takes the site down, and making it public again
-> does not bring it back.** Pages on a free plan is a public-repo feature, so
-> going private unpublishes the site; going public again restores the settings
-> — source branch, custom domain, DNS check, the `CNAME` file, even the
-> www → apex redirect — but *not* the deployment. Everything reads green and
-> the apex still serves GitHub's stock "There isn't a GitHub Pages site here."
-> (That is what the "Visibility / GitHub Enterprise" panel on the Pages
-> settings page is advertising: private-repo Pages is the paid tier.)
+Only the paths listed for `homepage` in `infra/apps/_static/apps.tsv`
+(JoelMHarvey/projects) are published, so a new page or folder has to be added
+there first. `tests/`, this file and `.github/` are not public on the site.
 
-The fix is to make Pages build again, which a visibility change does not do on
-its own. Re-run the most recent **pages build and deployment** run in
-[Actions](../../actions), or in **Settings → Pages** switch the branch to
-anything else, Save, switch back to `master` / `(root)`, Save. One green run
-and the site is back. Two things to know while doing it: only one Pages
-deployment can be in flight at a time (a second is refused with *"due to in
-progress deployment"* — just re-run it after the first finishes), and whichever
-branch is selected when a build fires is the branch that goes live, so put the
-selector back on `master` before you walk away.
-
-To tell this apart from a DNS problem without leaving the terminal:
-
-```bash
-curl -sSI https://joelmharvey.com/ | head -3
-```
-
-`server: GitHub.com` with a 404 is the case above. Anything else answering, or
-no answer at all, is DNS or the registrar, not Pages.
+**Do not point the domain back at GitHub Pages** while the sign-in at
+`auth.joelmharvey.com` is in use: browsers would send its cookie to GitHub.
 
 The Research Hub goes on `research.joelmharvey.com` separately — see
 `mens-health-research/DEPLOY.md` in the projects repo (one CNAME record to

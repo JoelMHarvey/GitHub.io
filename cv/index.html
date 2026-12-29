@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Joel Harvey — résumé</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-paper.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Joel Harvey: production support, incident management and site reliability leader in investment banking technology.">
+  <meta name="theme-color" content="#f6f8fb">
+  <style>
+    * { box-sizing: border-box; margin: 0; }
+    :root { --bg: #f6f8fb; --card: #fff; --ink: #14233a; --mut: #4c5d73; --dim: #7a8aa0; --line: #dfe5ee; --accent: #1f5fd1; --warm: #e8a33b; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", sans-serif;
+      background: var(--bg); color: var(--ink); line-height: 1.55;
+      display: flex; justify-content: center; padding: clamp(1.2rem, 4vw, 3rem);
+    }
+    main { max-width: 760px; width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: clamp(1.3rem, 4vw, 2.6rem); }
+    a { color: var(--accent); }
+    .back { font-size: 0.9rem; text-decoration: none; display: inline-block; margin-bottom: 1.2rem; }
+
+    /* DRAFT: take this banner out (the element with id="draft") once every line is right. */
+    #draft { background: #fff6e5; border: 1px solid #f0d39a; color: #6b4a07; border-radius: 10px; padding: 0.7rem 0.9rem; font-size: 0.9rem; margin-bottom: 1.4rem; }
+
+    h1 { font-size: clamp(1.9rem, 5vw, 2.4rem); letter-spacing: -0.02em; line-height: 1.15; }
+    h1 .dot { color: var(--warm); }
+    .role { color: var(--mut); font-weight: 500; margin-top: 0.25rem; }
+    .summary { margin-top: 1rem; }
+
+    h2 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--dim); margin: 2rem 0 0.9rem; display: flex; align-items: center; gap: 0.7rem; font-weight: 600; }
+    h2::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+    .job { margin-bottom: 1.15rem; }
+    .job-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 1rem; }
+    .job-head b { font-weight: 600; }
+    .when { color: var(--dim); font-size: 0.9rem; white-space: nowrap; }
+    .where { color: var(--mut); font-size: 0.92rem; }
+    .job p { margin-top: 0.25rem; font-size: 0.95rem; }
+    ul { padding-left: 1.1rem; }
+    li { margin: 0.2rem 0; font-size: 0.95rem; }
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem; }
+    @media (max-width: 580px) { .cols { grid-template-columns: 1fr; } }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      main { border: 0; padding: 0; max-width: none; }
+      .back, #draft { display: none; }
+      a { color: inherit; text-decoration: none; }
+      .job { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="/">← joelmharvey.com</a>
+
+    <div id="draft" role="note"><b>Draft.</b> Written from Joel's CV for him to check and edit
+      before it goes public. No contact details, date of birth or nationality on purpose.</div>
+
+    <h1>Joel Harvey<span class="dot">.</span></h1>
+    <p class="role">Technology leader · Tokyo</p>
+    <p class="summary">Production support, incident management and site reliability leader with more
+      than twenty-five years in investment banking technology across London, Hong Kong, Singapore
+      and Tokyo. I build teams that keep trading platforms running, bring monitoring and tooling
+      that catch problems early, and cut the time it takes to recover when something does go wrong.</p>
+
+    <h2>Experience</h2>
+
+    <div class="job">
+      <div class="job-head"><b>Morgan Stanley — Executive Director, Technology</b><span class="when">2017 – present</span></div>
+      <div class="where">Tokyo</div>
+      <p>Leads production support and site reliability for trading platforms in Japan. Earlier led the
+        equities support SRE team for the Asia equity business, and office-wide work on Tokyo culture.</p>
+    </div>
+
+    <div class="job">
+      <div class="job-head"><b>J.P. Morgan — Incident Management Lead</b><span class="when">2014 – 2017</span></div>
+      <div class="where">Singapore</div>
+      <p>Led the priority-one incident team for the Investment Bank in Asia hours, and cut the time to
+        recover from about four hours to under two within a year.</p>
+    </div>
+
+    <div class="job">
+      <div class="job-head"><b>Citi — Global Lead, Platform Tools and Monitoring</b><span class="when">2011 – 2014</span></div>
+      <div class="where">Singapore</div>
+      <p>Ran eight tools and monitoring projects across markets, and built a second-level support team in Singapore.</p>
+    </div>
+
+    <div class="job">
+      <div class="job-head"><b>Citi — Asia Equities Support Manager</b><span class="when">2010 – 2011</span></div>
+      <div class="where">Hong Kong</div>
+      <p>Built an equities trading-floor support team of eight, and a monitoring setup that cut incidents sharply.</p>
+    </div>
+
+    <div class="job">
+      <div class="job-head"><b>Merrill Lynch — Support Manager</b><span class="when">2006 – 2010</span></div>
+      <div class="where">London, then Hong Kong</div>
+      <p>Managed support for more than thirty equity-linked applications, including a team in India.</p>
+    </div>
+
+    <div class="job">
+      <div class="job-head"><b>Morgan Stanley — Application Support Group</b><span class="when">2000 – 2006</span></div>
+      <div class="where">London</div>
+      <p>Supported the equities trading floor, then joined the infrastructure team: FIX connectivity, outages and IPOs.</p>
+    </div>
+
+    <div class="job">
+      <div class="job-head"><b>Credit Suisse First Boston — Exchange Links</b><span class="when">1999 – 2000</span></div>
+      <div class="where">London</div>
+      <p>Supported the in-house electronic trading system and its links to European exchanges.</p>
+    </div>
+
+    <div class="job">
+      <div class="job-head"><b>Earlier</b><span class="when">1987 – 1999</span></div>
+      <p>Trading-floor support at ANZ Investment Bank; desktop and network support at Jardine Lloyd
+        Thompson; client support and team leadership at Thomson Financial; technical support at Nokia
+        Mobile Phones; radio propagation analysis at Philips Telecom; and my first roles in technical
+        support and client administration.</p>
+    </div>
+
+    <h2>Skills</h2>
+    <div class="cols">
+      <ul>
+        <li>Incident and problem management</li>
+        <li>Production support and site reliability</li>
+        <li>Monitoring and observability</li>
+        <li>Building and leading teams across regions</li>
+      </ul>
+      <ul>
+        <li>Trading systems and FIX connectivity</li>
+        <li>KDB, Python, SQL, Unix</li>
+        <li>ITIL, Agile and DevOps practice</li>
+        <li>Building and running my own web apps</li>
+      </ul>
+    </div>
+
+    <h2>Qualifications</h2>
+    <ul>
+      <li>DevOps Foundation (2017)</li>
+      <li>Agile Scrum Master (2015)</li>
+      <li>Project Management Professional course (2013)</li>
+      <li>ITIL Service Management Foundation (2005)</li>
+      <li>FSA Securities Representative (2002)</li>
+    </ul>
+
+    <h2>Education</h2>
+    <ul>
+      <li>Open University: Open Degree, in progress, with modules in creative writing and psychology</li>
+      <li>A levels in English Literature and Philosophy, Cambridge Regional College</li>
+    </ul>
+
+    <h2>Languages and interests</h2>
+    <p>English. Studying Japanese (JLPT N5), Italian and Spanish. Meditation, writing, and building
+      small tools for learning and everyday life.</p>
+  </main>
+</body>
+</html>

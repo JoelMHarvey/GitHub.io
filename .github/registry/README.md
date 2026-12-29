@@ -1,6 +1,12 @@
 # The home page and the app registry
 
-The app entries on `index.html` are written from the app registry
+There are two pages: `me/index.html`, the private area, lists every app with
+a `home` block; `index.html`, the public front page, lists only the apps in
+`public.txt` (and, live, the ones switched on in the private area: the
+showcase service in JoelMHarvey/projects). `me/catalogue.json` is every app,
+for those switches.
+
+The app entries on both pages are written from the app registry
 (`registry/apps.yaml` in JoelMHarvey/fleet), not typed here. A copy of the
 registry is in `fleet/`.
 
@@ -9,7 +15,8 @@ registry is in `fleet/`.
 | Change an app's name, address, icon or words | Change its `home` block in the registry, then `update.sh <fleet clone>` and `generate.sh` here |
 | Add an app | Give it a `home` block in the registry (section, icon, blurb), then the same two commands. It appears at the end of its section |
 | Take an app off | Remove its `home` block, then the same two commands |
-| Reorder | Move the entry in `index.html`. The generator keeps the page's order |
+| Show or hide an app on the public page | Use its switch in `/me/`. To make it the default too, add or remove its slug in `public.txt`, then `generate.sh` |
+| Reorder | Move the entry in the page. The generator keeps the page's order |
 | Add a link that is not an app (a page of this site) | Write it in `index.html` with no `data-app`. The generator leaves it alone |
 
 `generate.sh --check` is what CI runs: it fails when the page is not what

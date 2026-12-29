@@ -1,0 +1,128 @@
+/* The public front page, the private area's switches and the résumé.
+ *
+ * /showcase.json (the live list) and /me/api/* (the switches) belong to the
+ * showcase service in JoelMHarvey/projects, so both are stubbed here: under
+ * test is these pages' half of the deal.
+ *
+ * Run:  node tests/home.mjs        (with a static server on :8901)
+ */
+import { chromium } from 'playwright';
+import { readFileSync } from 'node:fs';
+
+const BASE = process.env.BASE || 'http://127.0.0.1:8901';
+const PUBLIC = readFileSync(new URL('../.github/registry/public.txt', import.meta.url), 'utf8')
+  .split('\n').map((l) => l.split('#')[0].trim()).filter(Boolean);
+const CATALOGUE = JSON.parse(readFileSync(new URL('../me/catalogue.json', import.meta.url), 'utf8'));
+const browser = await chromium.launch();
+
+const fails = [];
+const t = async (name, fn) => {
+  try { const r = await fn(); if (r !== true) fails.push(`${name}: ${r}`); else console.log(`ok   ${name}`); }
+  catch (e) { fails.push(`${name}: threw ${e.message}`); }
+};
+
+async function open(path, { live, state, unlocked } = {}) {
+  const ctx = await browser.newContext();
+  const page = await ctx.newPage();
+  const errs = [];
+  const posted = [];
+  page.on('pageerror', (e) => errs.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error' && !/404|Failed to load resource/.test(m.text())) errs.push(m.text()); });
+  if (unlocked) {
+    await page.addInitScript(() => {
+      localStorage.setItem('jmh_gate', 'ed05301a98dd6a6b78a2fb3b599ced7a33312336c2cf24fdc6195df1cffdb04c');
+    });
+  }
+  await page.route('**/watch.robinofloxley.com/**', (r) => r.fulfill({ status: 503, body: '' }));
+  await page.route('**/showcase.json', (r) => live
+    ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(live) })
+    : r.fulfill({ status: 404, body: '' }));
+  await page.route('**/me/api/state', (r) => state
+    ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(state) })
+    : r.fulfill({ status: 502, body: '' }));
+  await page.route('**/me/api/visibility', async (r) => {
+    const body = JSON.parse(r.request().postData());
+    posted.push(body);
+    const apps = state.apps.map((a) => (a.slug === body.slug ? { ...a, public: body.public } : a));
+    state = { apps };
+    await r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(state) });
+  });
+  await page.goto(BASE + path);
+  await page.waitForLoadState('networkidle');
+  return { page, errs, posted, ctx };
+}
+
+const shown = (page) => page.$$eval('a[data-app]', (as) => as.map((a) => a.getAttribute('data-app')));
+
+await t('the front page asks for no password', async () => {
+  const { page, errs } = await open('/');
+  const gate = await page.$('#jmh-gate');
+  const visible = await page.isVisible('h1');
+  return !gate && visible && errs.length === 0 || `gate=${!!gate} visible=${visible} errors=${errs}`;
+});
+
+await t('with no live list, the front page shows public.txt and nothing else', async () => {
+  const { page } = await open('/');
+  const got = (await shown(page)).sort();
+  return JSON.stringify(got) === JSON.stringify([...PUBLIC].sort()) || `got ${got}`;
+});
+
+await t('the live list replaces it, words as text', async () => {
+  const live = { apps: [
+    { slug: 'morse', section: 'tools', name: 'Morse <b>map</b>', url: 'https://morse.joelmharvey.com', icon: '📡', blurb: 'Dots & dashes.', nofollow: false },
+    { slug: 'together', section: 'shin', name: 'Together', url: 'https://together.joelmharvey.com', icon: '🗺️', blurb: 'A journal.', nofollow: true },
+    { slug: 'bad', section: 'tools', name: 'Bad', url: 'javascript:alert(1)', icon: '', blurb: '', nofollow: false }
+  ] };
+  const { page, errs } = await open('/', { live });
+  const got = await shown(page);
+  const name = await page.textContent('a[data-app="morse"] b');
+  const shinShown = await page.isVisible('a[data-app="together"]');
+  const rel = await page.getAttribute('a[data-app="together"]', 'rel');
+  return (JSON.stringify(got) === '["morse","together"]' && name === 'Morse <b>map</b>' && shinShown && rel === 'nofollow' && errs.length === 0)
+    || `got ${got} name=${name} shin=${shinShown} rel=${rel} errors=${errs}`;
+});
+
+await t('an empty group is not shown', async () => {
+  const { page } = await open('/');
+  const groups = await page.$$eval('.group', (gs) => gs.map((g) => [g.querySelector('h3').textContent, getComputedStyle(g).display !== 'none']));
+  const hidden = groups.filter(([, v]) => !v).map(([h]) => h);
+  return hidden.includes('With Shin') && hidden.includes('Behind the scenes') && !hidden.includes('Tools') || `groups ${JSON.stringify(groups)}`;
+});
+
+await t('the LinkedIn button stays hidden until it has an address', async () => {
+  const { page } = await open('/');
+  return !(await page.isVisible('#linkedin')) || 'visible';
+});
+
+await t('the private area hides the switches when the service does not answer', async () => {
+  const { page, errs } = await open('/me/', { unlocked: true });
+  const hidden = await page.$eval('#showcase', (d) => d.hidden);
+  const apps = (await shown(page)).length;
+  return hidden && apps === CATALOGUE.apps.length && errs.length === 0 || `hidden=${hidden} apps=${apps} errors=${errs}`;
+});
+
+await t('a switch sends the change and marks the card', async () => {
+  const state = { apps: CATALOGUE.apps.map((a) => ({ ...a })) };
+  const { page, posted, errs } = await open('/me/', { unlocked: true, state });
+  await page.click('#showcase summary');
+  const before = await page.$$eval('a[data-app] .pubtag', (t) => t.length);
+  const morse = page.locator('#showcase li label', { hasText: 'Morse map' }).locator('input');
+  await morse.uncheck();
+  await page.waitForFunction(() => /Saved/.test(document.getElementById('showcase-msg').textContent));
+  const after = await page.$$eval('a[data-app] .pubtag', (t) => t.length);
+  const morseTag = await page.$('a[data-app="morse"] .pubtag');
+  return (before === PUBLIC.length && after === PUBLIC.length - 1 && !morseTag
+    && JSON.stringify(posted) === '[{"slug":"morse","public":false}]' && errs.length === 0)
+    || `before=${before} after=${after} posted=${JSON.stringify(posted)} errors=${errs}`;
+});
+
+await t('the résumé page loads, with its draft note', async () => {
+  const { page, errs } = await open('/cv/');
+  const draft = await page.isVisible('#draft');
+  const jobs = await page.$$eval('.job', (j) => j.length);
+  return draft && jobs >= 7 && errs.length === 0 || `draft=${draft} jobs=${jobs} errors=${errs}`;
+});
+
+await browser.close();
+if (fails.length) { console.error('FAIL\n' + fails.join('\n')); process.exit(1); }
+console.log('home: all passed');

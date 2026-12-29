@@ -65,14 +65,32 @@ class Generate(unittest.TestCase):
         with self.assertRaises(SystemExit):
             home.generate(PAGE, [app("z", section="daily")])
 
-    def test_the_real_page_is_as_generated(self):
-        page = (Path(__file__).resolve().parents[2] / "index.html").read_text(encoding="utf-8")
+    def test_public_view_keeps_only_the_listed_apps(self):
+        apps = [app("a"), app("b"), app("c")]
+        self.assertEqual([a["slug"] for a in home.public_view(apps, ["c", "a"])], ["a", "c"])
+        with self.assertRaises(SystemExit):                                        # a typo in public.txt
+            home.public_view(apps, ["a", "nope"])
+
+    def test_catalogue_marks_what_is_public(self):
+        cat = home.catalogue([app("a"), app("b")], ["b"])
+        self.assertEqual([(a["slug"], a["public"]) for a in cat["apps"]], [("a", False), ("b", True)])
+        self.assertNotIn("dot", cat["apps"][0])
+
+    def test_the_real_pages_are_as_generated(self):
+        root = Path(__file__).resolve().parents[2]
         view = home.registry_view()
-        self.assertEqual(home.generate(page, view), page)
-        self.assertEqual(page.count("data-app="), len(view))
+        public = home.public_view(view, home.public_slugs())
+        for name, apps in (("me/index.html", view), ("index.html", public)):
+            page = (root / name).read_text(encoding="utf-8")
+            self.assertEqual(home.generate(page, apps), page, name)
+            self.assertEqual(page.count("data-app="), len(apps), name)
+        page = (root / "me/index.html").read_text(encoding="utf-8")
         for a in view:                                                             # a dot only where the registry allows
             self.assertEqual(f'data-dot="{a["dot"]}"' in page, bool(a["dot"]), a["slug"])
-
+        front = (root / "index.html").read_text(encoding="utf-8")
+        for a in view:                                                             # nothing private on the front page
+            self.assertEqual(f'data-app="{a["slug"]}"' in front, a in public, a["slug"])
+        self.assertNotIn("gate.js", front)                                         # the front page is public
 
 if __name__ == "__main__":
     unittest.main()

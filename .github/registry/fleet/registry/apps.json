@@ -369,7 +369,7 @@
     }
    ],
    "health": "/healthz",
-   "support_api": false,
+   "support_api": true,
    "status": "myownstudio",
    "kb": "myownstudio",
    "console": true,
@@ -644,7 +644,7 @@
     "route": "merge"
    },
    "health": "/api/health",
-   "support_api": false,
+   "support_api": true,
    "status": "seasonedbeings",
    "kb": "seasonedbeings",
    "private_watch": true,
@@ -674,7 +674,7 @@
     "route": "merge"
    },
    "deep_health": "/api/health",
-   "support_api": false,
+   "support_api": true,
    "status": "myownlingo",
    "kb": "language-learning",
    "private_watch": true,
@@ -1061,9 +1061,13 @@
    "deep_health": "/api/health",
    "status": "myowncv",
    "kb": "myowncv",
+   "support_api": true,
    "private_watch": true,
    "mission_control": {
     "slug": "myowncv"
+   },
+   "console": {
+    "family": false
    },
    "home": {
     "section": "tools",
@@ -1283,6 +1287,27 @@
    }
   },
   {
+   "slug": "together",
+   "name": "Together",
+   "url": "https://together.joelmharvey.com",
+   "group": "personal",
+   "tier": null,
+   "state": "live",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/together",
+   "visibility": "private",
+   "deploy": {
+    "name": "together",
+    "route": "hand"
+   },
+   "health": "/api/health/live",
+   "home": {
+    "section": "shin",
+    "icon": "🗺️",
+    "blurb": "A private journal of trips, events and milestones, month by month, with a map of the places. Needs the password."
+   }
+  },
+  {
    "slug": "tara",
    "name": "Tara",
    "url": "https://tara.joelmharvey.com",
@@ -1302,9 +1327,13 @@
    "group": "personal",
    "tier": "B",
    "state": "live",
-   "server": "github-pages",
+   "server": "apps-01",
    "repo": "JoelMHarvey/GitHub.io",
    "visibility": "public",
+   "deploy": {
+    "name": "homepage",
+    "route": "merge"
+   },
    "status": "github.io",
    "kb": "personal-small",
    "mission_control": {

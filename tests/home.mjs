@@ -89,9 +89,10 @@ await t('an empty group is not shown', async () => {
   return hidden.includes('With Shin') && hidden.includes('Behind the scenes') && !hidden.includes('Tools') || `groups ${JSON.stringify(groups)}`;
 });
 
-await t('the LinkedIn button stays hidden until it has an address', async () => {
+await t('the LinkedIn button goes to the profile', async () => {
   const { page } = await open('/');
-  return !(await page.isVisible('#linkedin')) || 'visible';
+  const href = await page.getAttribute('#linkedin', 'href');
+  return (await page.isVisible('#linkedin')) && href === 'https://www.linkedin.com/in/joelmarstonharvey/' || `href=${href}`;
 });
 
 await t('the private area hides the switches when the service does not answer', async () => {

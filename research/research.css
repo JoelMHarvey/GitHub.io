@@ -57,3 +57,5 @@ footer { color: var(--muted); border-top: 1px solid var(--line); margin-top: 2.5
 footer p + p { margin-top: .5rem; }
 @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } .side { position: static; grid-row: 1; } .side ul { display: flex; flex-wrap: wrap; gap: 0 1rem; } }
 @media print { body { background: white; } .side, .site-header nav, .btn { display: none; } .layout { display: block; } .card { border: 0; padding: 0; } }
+.note.support { border-left-color: var(--muted); margin-top: -0.6rem; }
+.note.support a { color: inherit; text-decoration: underline; }

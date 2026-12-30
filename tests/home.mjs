@@ -265,6 +265,16 @@ await t('the second research article and its references are accessible', async (
   await ctx.close();
   return title && refs === 3 && errs.length === 0 || 'article, references or console check failed';
 });
+await t('both research articles show where to find support', async () => {
+  const { page, ctx } = await open('/research/when-treatment-becomes-risk/');
+  const first = await page.locator('.note.support').innerText();
+  await page.goto(BASE + '/research/when-treatment-becomes-risk/learning-from-the-people-we-could-not-save/');
+  const second = await page.locator('.note.support').innerText();
+  await ctx.close();
+  const ok = (x) => /0800-300-8355/.test(x) && /116 123/.test(x);
+  return (ok(first) && ok(second)) || `first=${first} second=${second}`;
+});
+
 await t('the signed-in home links to the separate research workspace', async () => {
   const { page, ctx } = await open('/me/', { unlocked: true });
   const visible = await page.getByRole('link', { name: /Research workspace/ }).isVisible();

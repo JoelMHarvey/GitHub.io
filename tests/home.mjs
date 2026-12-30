@@ -270,11 +270,17 @@ await t('the research link is visible with a live or fallback showcase', async (
   return true;
 });
 
-await t('the research project is readable and all disclosures work on mobile', async () => {
+for (const [slug, name] of [
+  ['when-treatment-becomes-risk', 'When Treatment Becomes Risk'],
+  ['when-work-stops', 'When Work Stops'],
+  ['talking-and-doing', 'Talking and Doing'],
+  ['feelings-and-thoughts', 'Feelings and Thoughts'],
+]) await t('the research project ' + name + ' is readable and all disclosures work on mobile', async () => {
   const { page, errs, ctx } = await open('/research/');
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.getByRole('link', { name: 'Explore the project' }).click();
-  const title = await page.getByRole('heading', { name: 'When Treatment Becomes Risk', exact: true }).isVisible();
+  await page.getByRole('region', { name, exact: true }).getByRole('link', { name: 'Explore the project' }).click();
+  await page.waitForURL('**/research/' + slug + '/');
+  const title = await page.getByRole('heading', { name, exact: true }).isVisible();
   const ids = ['evidence', 'references', 'methodology', 'diary', 'questions', 'corrections'];
   for (const id of ids) {
     const disclosure = page.locator('#' + id);
@@ -283,7 +289,7 @@ await t('the research project is readable and all disclosures work on mobile', a
     await disclosure.locator('summary').focus();
     await page.keyboard.press('Enter');
     if (await disclosure.evaluate(d => d.open)) { await ctx.close(); return id + ' did not close by keyboard'; }
-    await page.goto(BASE + '/research/when-treatment-becomes-risk/');
+    await page.goto(BASE + '/research/' + slug + '/');
   }
   const noOverflow = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
   const referenceCount = await page.locator('#references a').count();

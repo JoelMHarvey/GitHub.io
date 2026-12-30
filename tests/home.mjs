@@ -86,6 +86,34 @@ await t('headlines are typed out as text, credited, and only https links are use
     || `href=${href} credit=${credit} bold=${!!bold} errors=${errs}`;
 });
 
+await t('with no today part, the today boxes stay hidden', async () => {
+  const { page } = await open('/', { live: { apps: [] } });
+  return (await page.isHidden('#today')) || 'today shown';
+});
+
+await t('today shows zen, kanji and side quest as text, with only safe links', async () => {
+  const live = { apps: [], today: {
+    date: '2027-01-01',
+    zen: { title: 'The <i>empty</i> cup', text: 'Empty your cup.', url: 'https://nervy05peak.substack.com/p/cup' },
+    kanji: { kanji: '青', reading: 'あお', meaning: 'blue', level: 'N5', examples: [{ word: '青年', reading: 'せいねん', meaning: 'youth' }] },
+    airgap: { title: 'Bake bread', text: 'Knead it.', url: 'javascript:alert(1)' }
+  } };
+  const { page, errs } = await open('/', { live });
+  const zen = await page.textContent('#t-zen-title');
+  const zenLink = await page.getAttribute('#t-zen-link', 'href');
+  const kanji = await page.textContent('#t-kanji-char');
+  const ex = await page.textContent('#t-kanji-ex');
+  const airgap = await page.isHidden('#t-airgap');
+  return (zen === 'The <i>empty</i> cup' && zenLink === 'https://nervy05peak.substack.com/p/cup' && kanji === '青'
+    && ex === '青年（せいねん）youth' && airgap && errs.length === 0)
+    || `zen=${zen} link=${zenLink} kanji=${kanji} ex=${ex} airgapHidden=${airgap} errors=${errs}`;
+});
+
+await t('the blog button goes to the blog', async () => {
+  const { page } = await open('/');
+  return (await page.getAttribute('a.btn:has-text("Blog")', 'href')) === 'https://blog.joelmharvey.com' || 'no blog button';
+});
+
 await t('with no live list, the front page shows public.txt and nothing else', async () => {
   const { page } = await open('/');
   const got = (await shown(page)).sort();

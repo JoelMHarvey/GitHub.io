@@ -19,8 +19,6 @@
     a { color: var(--accent); }
     .back { font-size: 0.9rem; text-decoration: none; display: inline-block; margin-bottom: 1.2rem; }
 
-    /* DRAFT: take this banner out (the element with id="draft") once every line is right. */
-    #draft { background: #fff6e5; border: 1px solid #f0d39a; color: #6b4a07; border-radius: 10px; padding: 0.7rem 0.9rem; font-size: 0.9rem; margin-bottom: 1.4rem; }
 
     h1 { font-size: clamp(1.9rem, 5vw, 2.4rem); letter-spacing: -0.02em; line-height: 1.15; }
     h1 .dot { color: var(--warm); }
@@ -36,6 +34,7 @@
     .when { color: var(--dim); font-size: 0.9rem; white-space: nowrap; }
     .where { color: var(--mut); font-size: 0.92rem; }
     .job p { margin-top: 0.25rem; font-size: 0.95rem; }
+    .job ul { margin-top: 0.3rem; }
     ul { padding-left: 1.1rem; }
     li { margin: 0.2rem 0; font-size: 0.95rem; }
     .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem; }
@@ -44,7 +43,7 @@
     @media print {
       body { background: #fff; padding: 0; }
       main { border: 0; padding: 0; max-width: none; }
-      .back, #draft { display: none; }
+      .back { display: none; }
       a { color: inherit; text-decoration: none; }
       .job { break-inside: avoid; }
     }
@@ -54,8 +53,6 @@
   <main>
     <a class="back" href="/">← joelmharvey.com</a>
 
-    <div id="draft" role="note"><b>Draft.</b> Written from Joel's CV for him to check and edit
-      before it goes public. No contact details, date of birth or nationality on purpose.</div>
 
     <h1>Joel Harvey<span class="dot">.</span></h1>
     <p class="role">Technology leader · Tokyo</p>
@@ -69,8 +66,10 @@
     <div class="job">
       <div class="job-head"><b>Morgan Stanley — Executive Director, Technology</b><span class="when">2017 – present</span></div>
       <div class="where">Tokyo</div>
-      <p>Leads production support and site reliability for trading platforms in Japan. Earlier led the
-        equities support SRE team for the Asia equity business, and office-wide work on Tokyo culture.</p>
+      <ul>
+        <li><b>FX RPE Lead, Asia</b> (2025 – present): leads production support and site reliability for the FX business across Asia.</li>
+        <li><b>Equities RPE Lead, Tokyo</b> (2017 – 2025): led the equities support SRE team for the Asia equity business, and office-wide work on Tokyo culture.</li>
+      </ul>
     </div>
 
     <div class="job">

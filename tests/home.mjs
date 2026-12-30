@@ -117,9 +117,9 @@ await t('a switch sends the change and marks the card', async () => {
     || `before=${before} after=${after} posted=${JSON.stringify(posted)} errors=${errs}`;
 });
 
-await t('the résumé page loads, with its draft note', async () => {
+await t('the résumé page loads, with no draft note left', async () => {
   const { page, errs } = await open('/cv/');
-  const draft = await page.isVisible('#draft');
+  const draft = !(await page.$('#draft'));
   const jobs = await page.$$eval('.job', (j) => j.length);
   return draft && jobs >= 7 && errs.length === 0 || `draft=${draft} jobs=${jobs} errors=${errs}`;
 });

@@ -37,6 +37,7 @@ async function open(path, { live, state, unlocked, news } = {}) {
   await page.route('**/news.joelmharvey.com/**', (r) => news
     ? r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(news) })
     : r.fulfill({ status: 503, body: '' }));
+  await page.route('**/today.json', (r) => r.fulfill({status:200,headers:{'Access-Control-Allow-Origin':'*'},contentType:'application/json',body:JSON.stringify({day:new Date(Date.now()+32400000).toISOString().slice(0,10),title:'Dictionary <i>text</i>',body:'An open door.'})}));
   await page.route('**/showcase.json', (r) => live
     ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(live) })
     : r.fulfill({ status: 404, body: '' }));
@@ -106,9 +107,9 @@ await t('only the newest headline shows, and a reload does not type it out again
     || `afterReload=${firstSeen.length} of ${full.length} later=${later} age=${age} errors=${errs}`;
 });
 
-await t('with no today part, the today boxes stay hidden', async () => {
+await t('the dictionary works without the showcase', async () => {
   const { page } = await open('/', { live: { apps: [] } });
-  return (await page.isHidden('#today')) || 'today shown';
+  return (await page.isVisible('#t-zen')) && (await page.isHidden('#t-kanji')) || 'missing dictionary';
 });
 
 await t('today shows zen, kanji and side quest as text, with only safe links', async () => {
@@ -124,7 +125,7 @@ await t('today shows zen, kanji and side quest as text, with only safe links', a
   const kanji = await page.textContent('#t-kanji-char');
   const ex = await page.textContent('#t-kanji-ex');
   const airgap = await page.isHidden('#t-airgap');
-  return (zen === 'The <i>empty</i> cup' && zenLink === 'https://nervy05peak.substack.com/p/cup' && kanji === '青'
+  return (zen === 'Dictionary <i>text</i>' && zenLink === 'https://zen.joelmharvey.com/' && kanji === '青'
     && ex === '青年（せいねん）youth' && airgap && errs.length === 0)
     || `zen=${zen} link=${zenLink} kanji=${kanji} ex=${ex} airgapHidden=${airgap} errors=${errs}`;
 });

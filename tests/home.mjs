@@ -86,6 +86,72 @@ await t('headlines are typed out as text, credited, and only https links are use
     || `href=${href} credit=${credit} bold=${!!bold} errors=${errs}`;
 });
 
+await t('only the newest headline shows, and a reload does not type it out again', async () => {
+  const now = Date.now();
+  const full = 'Newest headline, long enough to see whether it is typed out again';
+  const news = { items: [
+    { id: 'old', t: 'An older headline', s: 'bbc', url: 'https://www.bbc.co.uk/news/old', at: now - 3600000, credit: 'BBC News' },
+    { id: 'new', t: full, s: 'bbc', url: 'https://www.bbc.co.uk/news/new', at: now - 120000, credit: 'BBC News' }
+  ] };
+  const { page, errs, ctx } = await open('/', { news });
+  await page.waitForFunction((f) => document.getElementById('news-text').textContent === f, full, { timeout: 8000 });
+  const age = await page.textContent('#news-time');
+  await page.reload();
+  await page.waitForFunction(() => document.getElementById('news-text').textContent.length > 0);
+  const firstSeen = await page.textContent('#news-text');
+  await page.waitForTimeout(1500);
+  const later = await page.textContent('#news-text');
+  await ctx.close();
+  return firstSeen === full && later === full && /2 min ago/.test(age) && errs.length === 0
+    || `afterReload=${firstSeen.length} of ${full.length} later=${later} age=${age} errors=${errs}`;
+});
+
+await t('with no today part, the today boxes stay hidden', async () => {
+  const { page } = await open('/', { live: { apps: [] } });
+  return (await page.isHidden('#today')) || 'today shown';
+});
+
+await t('today shows zen, kanji and side quest as text, with only safe links', async () => {
+  const live = { apps: [], today: {
+    date: '2027-01-01',
+    zen: { title: 'The <i>empty</i> cup', text: 'Empty your cup.', url: 'https://nervy05peak.substack.com/p/cup' },
+    kanji: { kanji: '青', reading: 'あお', meaning: 'blue', level: 'N5', examples: [{ word: '青年', reading: 'せいねん', meaning: 'youth' }] },
+    airgap: { title: 'Bake bread', text: 'Knead it.', url: 'javascript:alert(1)' }
+  } };
+  const { page, errs } = await open('/', { live });
+  const zen = await page.textContent('#t-zen-title');
+  const zenLink = await page.getAttribute('#t-zen-link', 'href');
+  const kanji = await page.textContent('#t-kanji-char');
+  const ex = await page.textContent('#t-kanji-ex');
+  const airgap = await page.isHidden('#t-airgap');
+  return (zen === 'The <i>empty</i> cup' && zenLink === 'https://nervy05peak.substack.com/p/cup' && kanji === '青'
+    && ex === '青年（せいねん）youth' && airgap && errs.length === 0)
+    || `zen=${zen} link=${zenLink} kanji=${kanji} ex=${ex} airgapHidden=${airgap} errors=${errs}`;
+});
+
+await t('the blog button goes to the blog', async () => {
+  const { page } = await open('/');
+  return (await page.getAttribute('a.btn:has-text("Blog")', 'href')) === 'https://blog.joelmharvey.com' || 'no blog button';
+});
+
+await t('with reduced motion asked for, as on an iPhone in Low Power Mode, the headline still types out', async () => {
+  const ctx = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage();
+  const full = 'A headline long enough to watch it being typed out letter by letter';
+  await page.route('**/watch.robinofloxley.com/**', (r) => r.fulfill({ status: 503, body: '' }));
+  await page.route('**/showcase.json', (r) => r.fulfill({ status: 404, body: '' }));
+  await page.route('**/news.joelmharvey.com/**', (r) => r.fulfill({ status: 200, contentType: 'application/json',
+    headers: { 'Access-Control-Allow-Origin': '*' },
+    body: JSON.stringify({ items: [{ id: 'a', t: full, s: 'bbc', url: 'https://www.bbc.co.uk/news/a', at: Date.now(), credit: 'BBC News' }] }) }));
+  await page.goto(BASE + '/');
+  await page.waitForFunction(() => document.getElementById('news-text').textContent.length > 0);
+  const partway = await page.textContent('#news-text');
+  await page.waitForFunction((f) => document.getElementById('news-text').textContent === f, full, { timeout: 8000 });
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  await ctx.close();
+  return (partway.length < full.length && wide) || `partway=${partway.length} of ${full.length} fitsPhone=${wide}`;
+});
+
 await t('with no live list, the front page shows public.txt and nothing else', async () => {
   const { page } = await open('/');
   const got = (await shown(page)).sort();

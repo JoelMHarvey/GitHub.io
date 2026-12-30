@@ -426,9 +426,12 @@
     })();
   </script>
   <script>
-    // Latest headline across the top of the page, from news.joelmharvey.com/api/public.
-    // That feed carries only outlets whose terms allow their headlines on another
-    // site (today the BBC), each credited and linked to its own story. Only the
+    // Latest headline across the top of the page. For Joel, signed in to the
+    // single login, it comes from news.joelmharvey.com/api/mine: every outlet,
+    // which is personal use. For everyone else that answer is a sign-in
+    // redirect, and the bar uses /api/public instead, which carries only
+    // outlets whose terms allow their headlines on another site (today the
+    // BBC), each credited and linked to its own story. Only the
     // newest one shows, with how long ago it came out. It is typed out a letter
     // at a time only when it is new to this browser, so a reload does not replay
     // it; a newer one arriving while the page is open is typed in its place.
@@ -458,6 +461,7 @@
         link.href = it.url;
         link.setAttribute('aria-label', it.t);
         credit.textContent = it.credit || 'BBC News';
+        credit.href = /^BBC/.test(it.credit || 'BBC') ? 'https://www.bbc.co.uk/news' : it.url;
         age();
         if (seen() === it.id) { text.textContent = it.t; return; }
         var chars = Array.from(it.t), k = 0, step = Math.max(15, Math.min(45, 2800 / chars.length));
@@ -466,14 +470,26 @@
           if (k < chars.length) timer = setTimeout(type, step); else remember(it.id);
         })();
       }
+      var API = 'https://news.joelmharvey.com/api/', mine = true;
+      function get(path, signedIn) {
+        return fetch(API + path, signedIn ? { cache: 'no-store', credentials: 'include', redirect: 'manual' } : { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : null; });
+      }
+      function pick(d) {
+        if (!d || !Array.isArray(d.items)) return null;
+        return d.items.filter(function (i) {
+          return i && typeof i.t === 'string' && typeof i.id === 'string' && /^https:\/\//.test(i.url || '') && i.at > 0;
+        }).sort(function (a, b) { return b.at - a.at; })[0] || null;
+      }
       function load() {
-        fetch('https://news.joelmharvey.com/api/public', { cache: 'no-store' }).then(function (r) {
-          return r.ok ? r.json() : null;
+        // Signed out, the first try gets the sign-in redirect; after that this
+        // page asks for the public headlines only.
+        (mine ? get('mine', true).catch(function () { return null; }) : Promise.resolve(null)).then(function (d) {
+          if (d) return d;
+          mine = false;
+          return get('public', false);
         }).then(function (d) {
-          if (!d || !Array.isArray(d.items)) return;
-          var newest = d.items.filter(function (i) {
-            return i && typeof i.t === 'string' && typeof i.id === 'string' && /^https:\/\//.test(i.url || '') && i.at > 0;
-          }).sort(function (a, b) { return b.at - a.at; })[0];
+          var newest = pick(d);
           if (newest && (!shown || newest.id !== shown.id)) show(newest);
         }).catch(function () {});
       }

@@ -242,6 +242,22 @@ await t('the picture turns to night as the sun goes down in Tokyo', async () => 
   return ok || JSON.stringify({ out, alt });
 });
 
+await t('a Chuo line train crosses the bridge, behind the girders, as often as the Chuo Rapid runs', async () => {
+  const { page, ctx, errs } = await open('/?train=demo');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  // Wait for a pass to be well under way, then look for train pixels on the canvas.
+  await page.waitForFunction(() => { const p = window.trainPassNow && window.trainPassNow(); return p && p.f > 0.35 && p.f < 0.65; }, null, { timeout: 30000 });
+  await page.waitForTimeout(250);
+  const r = await page.evaluate(() => {
+    const c = document.querySelector('canvas.train'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let on = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200 && d[i] > 190 && d[i + 1] < 140 && d[i + 2] < 120) on++; // the orange stripe
+    const hw = [window.trainHeadway(8 * 60, false), window.trainHeadway(12 * 60, false), window.trainHeadway(2 * 60, false), window.trainHeadway(8 * 60, true), window.trainHeadway(20, false)];
+    return { on, w: c.width, h: c.height, hw };
+  });
+  await ctx.close();
+  return (r.on > 150 && r.w > 0 && String(r.hw) === '2.5,5,0,4,8' && errs.length === 0) || JSON.stringify({ ...r, errs });
+});
+
 const WX = (code, isDay, rain) => ({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'application/json',
   body: JSON.stringify({ current: { temperature_2m: 8.4, weather_code: code, is_day: isDay }, daily: { temperature_2m_max: [11.2], temperature_2m_min: [2.6], precipitation_probability_max: [rain] } }) });
 async function weatherAt(width, height) {

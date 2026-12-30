@@ -41,6 +41,7 @@ async function open(path, { live, state, unlocked, news, mine } = {}) {
   await page.route('**/news.joelmharvey.com/api/public', (r) => news
     ? r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(news) })
     : r.fulfill({ status: 503, body: '' }));
+  await page.route('**/api.open-meteo.com/**', (r) => r.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'application/json', body: JSON.stringify({ current: { temperature_2m: 8.4, weather_code: 2, is_day: 1 }, daily: { temperature_2m_max: [11.2], temperature_2m_min: [2.6], precipitation_probability_max: [30] } }) }));
   await page.route('**/api.frankfurter.dev/**', (r) => r.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'application/json', body: JSON.stringify({ amount: 1, base: 'USD', date: '2026-12-29', rates: { GBP: 0.8, JPY: 156.2, NZD: 1.75 } }) }));
   await page.route('**/today.json', (r) => r.fulfill({status:200,headers:{'Access-Control-Allow-Origin':'*'},contentType:'application/json',body:JSON.stringify({day:new Date(Date.now()+32400000).toISOString().slice(0,10),title:'Dictionary <i>text</i>',body:'An open door.'})}));
   await page.route('**/showcase.json', (r) => live
@@ -206,6 +207,46 @@ await t('the footer shows FX for the yen, dollar, pound and New Zealand dollar',
   const fx = await page.textContent('#fx');
   await ctx.close();
   return (fx === 'USD/JPY 156.20 · GBP/JPY 195.25 · NZD/JPY 89.26 · GBP/USD 1.2500 · NZD/USD 0.5714' && errs.length === 0) || `fx=${fx} errors=${errs}`;
+});
+
+await t('today\'s Tokyo weather sits in the sky, with its source named', async () => {
+  const { page, ctx, errs } = await open('/');
+  await page.waitForSelector('#wx:not([hidden])');
+  const temp = await page.textContent('#wx-temp');
+  const desc = await page.textContent('#wx-desc');
+  const range = await page.textContent('#wx-range');
+  const icon = await page.locator('#wx-icon svg').count();
+  const credit = await page.getAttribute('.wx-credit', 'href');
+  await ctx.close();
+  return (temp === '8°' && desc === 'Partly cloudy' && range === 'High 11° · Low 3° · 30% rain' && icon === 1 && credit === 'https://open-meteo.com/' && errs.length === 0)
+    || `temp=${temp} desc=${desc} range=${range} icon=${icon} credit=${credit} errors=${errs}`;
+});
+
+await t('on a phone the weather is one line in the header', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage();
+  await page.route('**/api.open-meteo.com/**', (r) => r.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'application/json', body: JSON.stringify({ current: { temperature_2m: 8.4, weather_code: 0, is_day: 0 }, daily: { temperature_2m_max: [11], temperature_2m_min: [3], precipitation_probability_max: [0] } }) }));
+  await page.goto(BASE + '/');
+  await page.waitForFunction(() => !document.getElementById('wx-mini').hidden);
+  const mini = await page.textContent('#wx-mini');
+  const cardShown = await page.isVisible('#wx');
+  await ctx.close();
+  return (mini === ' · 8° clear' && !cardShown) || `mini=${mini} cardShown=${cardShown}`;
+});
+
+await t('the zen box rolls through other readings and back round to today', async () => {
+  const { page, ctx, errs } = await open('/');
+  await page.waitForFunction(() => document.getElementById('t-zen-title').textContent === 'An open door.');
+  await page.click('#t-zen-next');
+  const second = await page.textContent('#t-zen-title');
+  const pos = await page.textContent('#t-zen-pos');
+  await page.click('#t-zen-prev');
+  const back = await page.textContent('#t-zen-title');
+  await page.click('#t-zen-prev');
+  const last = await page.textContent('#t-zen-pos');
+  await ctx.close();
+  return (second !== 'An open door.' && second.length > 5 && /^· 2 of \d+$/.test(pos) && back === 'An open door.' && /^· (\d+) of \1$/.test(last) && errs.length === 0)
+    || `second=${second} pos=${pos} back=${back} last=${last} errors=${errs}`;
 });
 
 await t('the blog button goes to the blog', async () => {

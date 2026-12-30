@@ -24,7 +24,7 @@
   </div>
   <header class="mast shell">
     <a class="mark" href="/" aria-label="Joel Harvey home"><img class="avatar" src="/research/assets/joel.webp" alt="Joel’s Memoji" width="50" height="50"></a>
-    <p class="place">Tokyo, Japan <span id="local"></span></p>
+    <p class="place">Tokyo, Japan <span id="local"></span><span id="wx-mini" hidden></span></p>
     <nav aria-label="Main"><a href="#work">Overview</a><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="/research/">Research</a><a class="btn" href="https://blog.joelmharvey.com">Blog</a></nav>
     <a class="contact" href="mailto:joelharvey@me.com"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg> Get in touch</a>
   </header>
@@ -39,6 +39,17 @@
         </div>
       </div>
       <img class="skyline" alt="Woodblock-style view of Tokyo Tower, a train crossing the river and Mount Fuji at sunrise" src="/research/assets/tokyo.webp" width="1536" height="1024" fetchpriority="high">
+      <!-- Today's weather in the sky beside Tokyo Tower: Open-Meteo, free for a
+           personal page, no key; its data is CC BY 4.0, hence the credit. -->
+      <div class="sky">
+        <div class="wx" id="wx" hidden>
+          <span class="wx-label">Tokyo today</span>
+          <span class="wx-now"><span class="wx-icon" id="wx-icon" aria-hidden="true"></span><span id="wx-temp"></span></span>
+          <span class="wx-desc" id="wx-desc"></span>
+          <span class="wx-range" id="wx-range"></span>
+          <a class="wx-credit" href="https://open-meteo.com/" rel="noopener">Weather: Open-Meteo</a>
+        </div>
+      </div>
     </section>
     <div class="shell panels">
     <div id="work" tabindex="-1">
@@ -69,7 +80,12 @@
            in JoelMHarvey/projects). A box whose part is missing stays hidden. -->
       <section class="today" id="today" hidden aria-label="Today">
         <div class="tbox" id="t-zen" hidden>
-          <div class="tlabel">Zen of the day</div>
+          <div class="tlabel"><span>Zen of the day</span> <span id="t-zen-pos"></span>
+            <span class="knav" id="t-zen-nav">
+              <button type="button" id="t-zen-prev" aria-label="Previous reading">‹</button>
+              <button type="button" id="t-zen-next" aria-label="Next reading">›</button>
+            </span>
+          </div>
           <b id="t-zen-title"></b>
           <p class="ttext" id="t-zen-text"></p>
           <a class="tmore" id="t-zen-link" href="#" rel="noopener" hidden>Another reading</a>
@@ -229,6 +245,60 @@
     function tick() { document.getElementById('local').textContent = clock.format(new Date()) + ' JST'; }
     tick();
     setInterval(tick, 15000);
+
+    // Today's weather in Tokyo from Open-Meteo, every half hour. Text and our own
+    // drawings only; nothing from the answer is inserted as markup.
+    (function () {
+      if (!window.fetch) return;
+      var W = [[[0], 'Clear', 'sun'], [[1], 'Mainly clear', 'sun'], [[2], 'Partly cloudy', 'part'], [[3], 'Cloudy', 'cloud'],
+        [[45, 48], 'Fog', 'fog'], [[51, 53, 55], 'Drizzle', 'rain'], [[56, 57], 'Freezing drizzle', 'rain'],
+        [[61], 'Light rain', 'rain'], [[63], 'Rain', 'rain'], [[65], 'Heavy rain', 'rain'], [[66, 67], 'Freezing rain', 'rain'],
+        [[71], 'Light snow', 'snow'], [[73], 'Snow', 'snow'], [[75], 'Heavy snow', 'snow'], [[77], 'Snow grains', 'snow'],
+        [[80, 81], 'Showers', 'rain'], [[82], 'Heavy showers', 'rain'], [[85, 86], 'Snow showers', 'snow'],
+        [[95], 'Thunderstorm', 'storm'], [[96, 99], 'Thunderstorm with hail', 'storm']];
+      var P = {
+        sun: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/>',
+        moon: '<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/>',
+        part: '<path d="M8.5 6.2A4 4 0 0 1 15.6 9M8 3v1.5M3.6 7.6 4.8 8.6M13 3.8l-.9 1.2"/><path d="M7 19h10a3.5 3.5 0 0 0 .4-7 5 5 0 0 0-9.6 1.2A3 3 0 0 0 7 19z"/>',
+        cloud: '<path d="M6.5 18.5h11a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.6 1.4A3.3 3.3 0 0 0 6.5 18.5z"/>',
+        fog: '<path d="M4 9h16M3 13h18M5 17h14"/>',
+        rain: '<path d="M6.5 14.5h11a3.6 3.6 0 0 0 .4-7.2 5 5 0 0 0-9.6 1.3A3 3 0 0 0 6.5 14.5z"/><path d="M8.5 17.5l-1 2.5M12.5 17.5l-1 2.5M16.5 17.5l-1 2.5"/>',
+        snow: '<path d="M6.5 14.5h11a3.6 3.6 0 0 0 .4-7.2 5 5 0 0 0-9.6 1.3A3 3 0 0 0 6.5 14.5z"/><path d="M8 18.5h.01M12 20h.01M16 18.5h.01M10 21.5h.01M14 21.5h.01"/>',
+        storm: '<path d="M6.5 14h11a3.6 3.6 0 0 0 .4-7.2 5 5 0 0 0-9.6 1.3A3 3 0 0 0 6.5 14z"/><path d="M12.5 14.5l-2 3.5h3l-2 3.5"/>'
+      };
+      function kind(code) { for (var i = 0; i < W.length; i++) if (W[i][0].indexOf(code) >= 0) return W[i]; return null; }
+      var num = function (x) { return typeof x === 'number' && isFinite(x); };
+      function load() {
+        fetch('https://api.open-meteo.com/v1/forecast?latitude=35.6762&longitude=139.6503&current=temperature_2m,weather_code,is_day'
+          + '&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=1', { credentials: 'omit' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (j) {
+            var c = j && j.current, d = j && j.daily, w = c && kind(c.weather_code);
+            if (!w || !num(c.temperature_2m)) return;
+            var icon = w[2] === 'sun' && c.is_day === 0 ? 'moon' : w[2];
+            var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('width', '30'); svg.setAttribute('height', '30');
+            svg.setAttribute('fill', 'none'); svg.setAttribute('stroke', 'currentColor'); svg.setAttribute('stroke-width', '1.5');
+            svg.setAttribute('stroke-linecap', 'round'); svg.setAttribute('stroke-linejoin', 'round');
+            svg.innerHTML = P[icon];   // our own drawings above, never the answer's text
+            var box = document.getElementById('wx-icon'); box.replaceChildren(svg);
+            var t = Math.round(c.temperature_2m) + '°';
+            document.getElementById('wx-temp').textContent = t;
+            document.getElementById('wx-desc').textContent = w[1];
+            var hi = d && d.temperature_2m_max && d.temperature_2m_max[0], lo = d && d.temperature_2m_min && d.temperature_2m_min[0];
+            var rain = d && d.precipitation_probability_max && d.precipitation_probability_max[0];
+            var range = num(hi) && num(lo) ? 'High ' + Math.round(hi) + '° · Low ' + Math.round(lo) + '°' : '';
+            if (num(rain) && rain >= 20) range += (range ? ' · ' : '') + Math.round(rain) + '% rain';
+            document.getElementById('wx-range').textContent = range;
+            document.getElementById('wx').hidden = false;
+            var mini = document.getElementById('wx-mini');
+            mini.textContent = ' · ' + t + ' ' + w[1].toLowerCase(); mini.hidden = false;
+          })
+          .catch(function () {});
+      }
+      load();
+      setInterval(load, 30 * 60 * 1000);
+    })();
 
     // FX in the footer: the yen, the dollar, the pound and the New Zealand dollar,
     // from Frankfurter's free reference rates (central banks; no key). Text only.
@@ -445,12 +515,41 @@
         el('t-zen-link').hidden = !connected;
         el('t-zen').hidden = el('today').hidden = false;
       }
+      // ‹ › roll from today's reading through the rest of the dictionary, in its
+      // daily order, and round again. Today's comes first, from Daily Zen when it answers.
+      var zenList = [], zenAt = 0;
+      function showZen(i) {
+        var n = zenList.length; if (!n) return;
+        zenAt = ((i % n) + n) % n;
+        var z = zenList[zenAt];
+        renderZen(z[0], z[1], z[2]);
+        document.getElementById('t-zen-pos').textContent = zenAt ? '· ' + (zenAt + 1) + ' of ' + n : '';
+      }
+      function setZenList(today, liveToday) {
+        var start = Math.floor(Date.parse(zenDay())/86400000) % readings.length, rest = [];
+        for (var k = liveToday ? 0 : 1; k < readings.length; k++) {
+          var r = readings[(start + k) % readings.length]; rest.push([r[0], r[1], false]);
+        }
+        zenList = [today].concat(rest);
+        showZen(0);
+      }
+      document.getElementById('t-zen-prev').addEventListener('click', function () { showZen(zenAt - 1); });
+      document.getElementById('t-zen-next').addEventListener('click', function () { showZen(zenAt + 1); });
+      (function () {   // a swipe on a phone rolls too
+        var box = document.getElementById('t-zen'), x0 = null;
+        box.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+        box.addEventListener('touchend', function (e) {
+          if (x0 === null) return;
+          var dx = e.changedTouches[0].clientX - x0; x0 = null;
+          if (Math.abs(dx) > 40) showZen(zenAt + (dx < 0 ? 1 : -1));
+        }, { passive: true });
+      })();
       function loadZen() {
         var day = zenDay(), local = readings[Math.floor(Date.parse(day)/86400000)%readings.length];
-        renderZen(local[0], local[1], false);
+        setZenList([local[0], local[1], false], false);
         fetch('https://zen.joelmharvey.com/today.json', { cache:'no-store', credentials:'omit' })
           .then(function(r){return r.ok ? r.json() : null;})
-          .then(function(v){if(v && v.day===zenDay() && v.title && v.body) renderZen(v.title,v.body,true);})
+          .then(function(v){if(v && v.day===zenDay() && v.title && v.body && zenAt === 0) setZenList([v.title, v.body, true], true);})
           .catch(function(){});
       }
       loadZen();

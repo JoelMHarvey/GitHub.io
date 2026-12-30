@@ -45,3 +45,6 @@ jobs:
       - name: Tokyo
         if: ${{ !cancelled() }}
         run: node tests/tokyo.mjs
+      - name: Home pages
+        if: ${{ !cancelled() }}
+        run: node tests/home.mjs

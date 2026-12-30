@@ -1,0 +1,384 @@
+{
+ "apps": [
+  {
+   "slug": "myownsession",
+   "section": "family",
+   "name": "MyOwnSession",
+   "url": "https://myownsession.com",
+   "icon": "🛋️",
+   "blurb": "Practice management for therapists — caseload, video sessions, payments and records. Free, then £10 a month, and 0% commission on every tier.",
+   "nofollow": false,
+   "public": false
+  },
+  {
+   "slug": "myownedu",
+   "section": "family",
+   "name": "MyOwnEdu",
+   "url": "https://myownedu.com",
+   "icon": "🎓",
+   "blurb": "Online tutoring for UK tutors — students, lessons, payments and courses, with parent and school portals. 0% commission, where the agencies take 25–40%.",
+   "nofollow": false,
+   "public": false
+  },
+  {
+   "slug": "myownteach",
+   "section": "family",
+   "name": "MyOwnTeach",
+   "url": "https://www.myownteach.com",
+   "icon": "🧑‍🏫",
+   "blurb": "Booking, payments and student records for independent language teachers of adults, anywhere — flat fee, no commission.",
+   "nofollow": false,
+   "public": false
+  },
+  {
+   "slug": "myownarc",
+   "section": "family",
+   "name": "MyOwnArc",
+   "url": "https://www.myownarc.com",
+   "icon": "📚",
+   "blurb": "AI research library for students — every answer cites its source. From $5/month.",
+   "nofollow": false,
+   "public": false
+  },
+  {
+   "slug": "myownmenu",
+   "section": "family",
+   "name": "MyOwnMenu",
+   "url": "https://www.myownmenu.com",
+   "icon": "🍽️",
+   "blurb": "QR-code menus and ordering for independent restaurants in Japan — self-serve, no hardware, ¥0 setup.",
+   "nofollow": false,
+   "public": false
+  },
+  {
+   "slug": "myowntrader",
+   "section": "family",
+   "name": "MyOwnTrader",
+   "url": "https://www.myowntrader.com",
+   "icon": "🔧",
+   "blurb": "Scheduling and invoicing for solo tradespeople — quote to job to invoice to paid. £15 a month flat, no per-seat pricing.",
+   "nofollow": false,
+   "public": false
+  },
+  {
+   "slug": "myownreach",
+   "section": "family",
+   "name": "MyOwnReach",
+   "url": "https://myownreach.com",
+   "icon": "✉️",
+   "blurb": "Cold email that behaves — domains, warm-up, campaigns, replies and sender health in one place.",
+   "nofollow": false,
+   "public": false
+  },
+  {
+   "slug": "myownlarder",
+   "section": "family",
+   "name": "MyOwnLarder",
+   "url": "https://myownlarder.com",
+   "icon": "🥫",
+   "blurb": "Kitchen inventory and meal planning for a household, in English or Japanese — free, with a paid AI tier.",
+   "nofollow": false,
+   "public": false
+  },
+  {
+   "slug": "myownpurse",
+   "section": "family",
+   "name": "MyOwnPurse",
+   "url": "https://myownpurse.com",
+   "icon": "👛",
+   "blurb": "A money app — debt payoff, a bills calendar, tax set-aside and savings. Free with the other apps.",
+   "nofollow": false,
+   "public": false
+  },
+  {
+   "slug": "mission-control",
+   "section": "ops",
+   "name": "Mission Control",
+   "url": "https://ops.joelmharvey.com",
+   "icon": "🔒",
+   "blurb": "The private ops dashboard — finances, checks and the cost model across the ventures.",
+   "nofollow": true,
+   "public": false
+  },
+  {
+   "slug": "tuck",
+   "section": "tools",
+   "name": "Tuck",
+   "url": "https://tuck.joelmharvey.com",
+   "icon": "🦉",
+   "blurb": "The always-on personal agent — daily jobs, a vault and web search, reached from the phone.",
+   "nofollow": true,
+   "public": false
+  },
+  {
+   "slug": "airgap",
+   "section": "ventures",
+   "name": "Airgap",
+   "url": "https://www.airgap.life",
+   "icon": "🛠️",
+   "blurb": "Weekly offline skills courses — learn with your hands, away from screens.",
+   "nofollow": false,
+   "public": false
+  },
+  {
+   "slug": "psychosecurity",
+   "section": "ventures",
+   "name": "Psychosecurity",
+   "url": "https://psychosecurity.io",
+   "icon": "🛡️",
+   "blurb": "Security scanner for AI-built apps — paste a URL, see what leaks.",
+   "nofollow": false,
+   "public": true
+  },
+  {
+   "slug": "mettaisbetter",
+   "section": "ventures",
+   "name": "Metta is Better",
+   "url": "https://mettaisbetter.com",
+   "icon": "🐢",
+   "blurb": "For a meditation practice that has plateaued — a quiz, then a 30-day track.",
+   "nofollow": false,
+   "public": true
+  },
+  {
+   "slug": "seasonedbeings",
+   "section": "ventures",
+   "name": "Seasoned Beings",
+   "url": "https://seasonedbeings.online",
+   "icon": "🧂",
+   "blurb": "Health, wellness & smart tech for the over-50s — plus history worth retelling.",
+   "nofollow": false,
+   "public": false
+  },
+  {
+   "slug": "myownlingo",
+   "section": "daily",
+   "name": "MyOwnLingo",
+   "url": "https://lingo.joelmharvey.com",
+   "icon": "🗣️",
+   "blurb": "Language games, graded stories and a daily paper in seven languages — one engine, a pack per language. Ask for an invite.",
+   "nofollow": true,
+   "public": false
+  },
+  {
+   "slug": "mttx",
+   "section": "tools",
+   "name": "MTTX",
+   "url": "https://mttx.joelmharvey.com",
+   "icon": "⏱️",
+   "blurb": "Incident analytics — time to resolve, broken into its six phases.",
+   "nofollow": true,
+   "public": false
+  },
+  {
+   "slug": "research-hub",
+   "section": "research",
+   "name": "Research Hub",
+   "url": "https://research.joelmharvey.com",
+   "icon": "🧠",
+   "blurb": "Men's mental health research library — collect, read, cite, ask.",
+   "nofollow": true,
+   "public": false
+  },
+  {
+   "slug": "lonelybirds",
+   "section": "ventures",
+   "name": "LonelyBirds",
+   "url": "https://lonelybirds.net",
+   "icon": "🐦",
+   "blurb": "Companionship sessions for solitary pet birds.",
+   "nofollow": false,
+   "public": false
+  },
+  {
+   "slug": "myowncloth",
+   "section": "ventures",
+   "name": "MyOwnCloth",
+   "url": "https://myowncloth.com",
+   "icon": "🧵",
+   "blurb": "A private size card in five regions' sizes, and sewing patterns drafted from your own measurements, ready to send to a tailor.",
+   "nofollow": false,
+   "public": false
+  },
+  {
+   "slug": "myownsos",
+   "section": "family",
+   "name": "MyOwnSOS",
+   "url": "https://myownsos.com",
+   "icon": "🆘",
+   "blurb": "A breathing guide for moments of panic, free to use with no sign-up. Also a practice run of a family help button: drills only, it can't call for real help.",
+   "nofollow": false,
+   "public": false
+  },
+  {
+   "slug": "eigo",
+   "section": "daily",
+   "name": "英語ゲーム",
+   "url": "https://eigo.joelmharvey.com",
+   "icon": "🔤",
+   "blurb": "The mirror image — English for Japanese speakers, A1 to C1. Six games, a 物語 reader with a Japanese gloss, and the whole interface in 日本語. Ask for an invite.",
+   "nofollow": true,
+   "public": true
+  },
+  {
+   "slug": "nihongo",
+   "section": "daily",
+   "name": "日本語ゲーム",
+   "url": "https://nihongo.joelmharvey.com",
+   "icon": "🎯",
+   "blurb": "Japanese learning games, N5 to N1 — particles, sentence reorder, vocabulary. Accounts, adaptive levels, scoreboards. Ask for an invite.",
+   "nofollow": true,
+   "public": true
+  },
+  {
+   "slug": "listening-post",
+   "section": "ops",
+   "name": "Listening Post",
+   "url": "https://listen.joelmharvey.com",
+   "icon": "🎧",
+   "blurb": "Social listening for the ventures — relevant conversations, a reply queue and the content library.",
+   "nofollow": true,
+   "public": false
+  },
+  {
+   "slug": "quire",
+   "section": "research",
+   "name": "Quire",
+   "url": "https://quire.joelmharvey.com",
+   "icon": "✍️",
+   "blurb": "The writing desk — thirty years of screenplays, fiction and poems, revised, packaged and sent out from one place.",
+   "nofollow": true,
+   "public": false
+  },
+  {
+   "slug": "quire-blog",
+   "section": "research",
+   "name": "Blog",
+   "url": "https://blog.joelmharvey.com",
+   "icon": "📝",
+   "blurb": "Writing, notes and things being built — the public end of Quire, with an RSS feed.",
+   "nofollow": false,
+   "public": false
+  },
+  {
+   "slug": "talk",
+   "section": "daily",
+   "name": "Talk",
+   "url": "https://talk.joelmharvey.com",
+   "icon": "💬",
+   "blurb": "A two-person video call between English and Japanese, with live translated subtitles. Join by link or QR code. Ask for an invite.",
+   "nofollow": true,
+   "public": false
+  },
+  {
+   "slug": "job-scout",
+   "section": "tools",
+   "name": "Job Scout",
+   "url": "https://scout.joelmharvey.com",
+   "icon": "🔭",
+   "blurb": "A job search assistant, a login each — it watches the jobs pages you choose and drafts the application documents.",
+   "nofollow": true,
+   "public": false
+  },
+  {
+   "slug": "shinyashimada",
+   "section": "ventures",
+   "name": "shinyashimada.com",
+   "url": "https://shinyashimada.com",
+   "icon": "🌸",
+   "blurb": "Shin's own corner of the web — home of the plant journal and the croissant hunt.",
+   "nofollow": false,
+   "public": false
+  },
+  {
+   "slug": "cbt",
+   "section": "research",
+   "name": "Reflection sessions",
+   "url": "https://cbt.joelmharvey.com",
+   "icon": "🌱",
+   "blurb": "Structured reflection sessions by text, one step at a time — a prototype in a small invited test. Ask for an invite.",
+   "nofollow": true,
+   "public": false
+  },
+  {
+   "slug": "adata",
+   "section": "daily",
+   "name": "A day at the aces",
+   "url": "https://adata.joelmharvey.com",
+   "icon": "🏇",
+   "blurb": "A card-racing game: the four aces run as racehorses, with spoken commentary. Open a room and everyone plays on their own phone. Play chips only.",
+   "nofollow": false,
+   "public": true
+  },
+  {
+   "slug": "ana",
+   "section": "tools",
+   "name": "Crossword helper",
+   "url": "https://ana.joelmharvey.com",
+   "icon": "🧩",
+   "blurb": "Anagram solver, dictionary, thesaurus and cryptic crossword tools on one page.",
+   "nofollow": false,
+   "public": true
+  },
+  {
+   "slug": "4lang",
+   "section": "daily",
+   "name": "Four languages",
+   "url": "https://4lang.joelmharvey.com",
+   "icon": "🌏",
+   "blurb": "One sentence in English, Japanese, Italian and Spanish, side by side, casual or polite. Needs an access key.",
+   "nofollow": false,
+   "public": false
+  },
+  {
+   "slug": "morse",
+   "section": "tools",
+   "name": "Morse map",
+   "url": "https://morse.joelmharvey.com",
+   "icon": "📡",
+   "blurb": "Learn Morse code from a hand-drawn map, by ear or by eye, then chat with a friend in dots and dashes.",
+   "nofollow": false,
+   "public": true
+  },
+  {
+   "slug": "xe",
+   "section": "tools",
+   "name": "Nine Currency Converter",
+   "url": "https://xe.joelmharvey.com",
+   "icon": "💱",
+   "blurb": "Type an amount in any of nine currencies and see the other eight at once, with a rate chart — daily reference rates.",
+   "nofollow": false,
+   "public": true
+  },
+  {
+   "slug": "breath",
+   "section": "daily",
+   "name": "Breath mirror",
+   "url": "https://breath.joelmharvey.com",
+   "icon": "🌬️",
+   "blurb": "Your phone's camera shows each breath back to you, with a meditation timer and calming guides. The picture never leaves your phone.",
+   "nofollow": false,
+   "public": false
+  },
+  {
+   "slug": "songswap",
+   "section": "daily",
+   "name": "Song Swap",
+   "url": "https://songswap.joelmharvey.com",
+   "icon": "🎶",
+   "blurb": "Two people in different places take turns playing each other songs, in sync, each pick hidden until it starts. YouTube or Spotify. Ask for an invite.",
+   "nofollow": true,
+   "public": false
+  },
+  {
+   "slug": "together",
+   "section": "shin",
+   "name": "Together",
+   "url": "https://together.joelmharvey.com",
+   "icon": "🗺️",
+   "blurb": "A private journal of trips, events and milestones, month by month, with a map of the places. Needs the password.",
+   "nofollow": true,
+   "public": false
+  }
+ ]
+}

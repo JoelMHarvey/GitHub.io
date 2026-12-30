@@ -79,7 +79,19 @@ misconfigured deployment returns 500 rather than serving the cost model.
 
 ## Site layout
 
-- `/` — homepage (links to Research Hub, GitHub, contact)
+- `/` — the public front page: a short introduction, the résumé and links,
+  and the apps Joel has chosen to show. No password. Which apps: the
+  switches in the private area, or `.github/registry/public.txt` when the
+  switches' live list (`/showcase.json`) does not answer.
+- `/cv/` — the résumé, public. No contact details, date of birth or
+  nationality on purpose.
+- `/me/` — the private area: every app, as the homepage used to be, with a
+  switch per app for the front page. Behind the sign-in at
+  `auth.joelmharvey.com`; the switches are the showcase service
+  (`infra/apps/showcase` in JoelMHarvey/projects, whose README says how it
+  goes on the server and in which order). Everything under `/me/`, the
+  switches included, needs the sign-in. Note this repo is public, so the
+  page's files can still be read here on GitHub.
 - `/lostphone/` — the lost-phone contact card that used to be the homepage.
   **Note:** if your phone's lock screen prints `www.joelmharvey.com`, a
   finder now lands on the homepage — the "Found my phone?" link at the

@@ -1,0 +1,20 @@
+# The apps shown on the public front page (index.html) when the switches in
+# the private area (/me/) have never been used, and whenever the switches'
+# live list cannot be read. One registry slug per line. Every other app with a
+# `home` block is on the private page only.
+#
+# The switches in /me/ change the live list on the server straight away; this
+# file is the version a merge publishes. Keep the two in step by changing this
+# file when a switch is meant to stay.
+#
+# Tokyo Today (/tokyo/) and Forza Italiano! (/italian/) are pages of this
+# site, not registry apps: they are written into index.html by hand, are
+# always shown, and have no switch.
+nihongo
+eigo
+mettaisbetter
+psychosecurity
+morse
+xe
+ana
+adata

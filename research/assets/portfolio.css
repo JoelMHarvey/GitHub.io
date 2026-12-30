@@ -218,3 +218,6 @@ h1 {font-size:clamp(3.8rem,5.85vw,5.5rem);line-height:1;margin:0 0 .075em -.03em
 .opening.night .wx-range,.opening.night .wx-credit {color:#c9d1dc}
 a#fx {color:var(--muted);text-decoration:none}
 a#fx:hover {color:var(--ink);text-decoration:underline}
+
+/* The passing train is drawn on a canvas laid exactly over the picture. */
+canvas.skyline.train {pointer-events:none}

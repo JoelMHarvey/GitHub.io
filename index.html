@@ -11,7 +11,7 @@
   <meta property="og:title" content="Joel Harvey · Technology leader in Tokyo">
   <meta property="og:image" content="https://joelmharvey.com/research/assets/tokyo.webp">
   <meta property="og:description" content="Trading systems, independent software and psychology research.">
-  <link rel="stylesheet" href="/research/assets/portfolio.css?v=20261231a">
+  <link rel="stylesheet" href="/research/assets/portfolio.css?v=20261231b">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -38,8 +38,9 @@
           <div class="actions"><a class="primary" href="/cv/"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M14 2H5v20h14V7z M14 2v6h5 M9 12h6 M9 16h6"/></svg> View résumé</a><a id="linkedin" href="https://www.linkedin.com/in/joelmarstonharvey/" rel="me noopener">LinkedIn</a><a href="https://github.com/JoelMHarvey" rel="me noopener">GitHub</a></div>
         </div>
       </div>
-      <img class="skyline" alt="Woodblock-style view of Tokyo Tower, a train crossing the river and Mount Fuji at sunrise" src="/research/assets/tokyo.webp" width="1536" height="1024" fetchpriority="high">
+      <img class="skyline" alt="Woodblock-style view of Tokyo Tower, a railway bridge over the river and Mount Fuji at sunrise" src="/research/assets/tokyo.webp" width="1536" height="1024" fetchpriority="high">
       <img class="skyline skyline-night" alt="" aria-hidden="true" data-src="/research/assets/tokyo-night.webp" width="1536" height="1024" decoding="async">
+      <canvas class="skyline train" aria-hidden="true"></canvas>
       <!-- Today's weather in the sky beside Tokyo Tower: Open-Meteo, free for a
            personal page, no key; its data is CC BY 4.0, hence the credit. -->
       <div class="wx" id="wx" hidden>
@@ -89,7 +90,7 @@
           </div>
           <b id="t-zen-title"></b>
           <p class="ttext" id="t-zen-text"></p>
-          <a class="tmore" id="t-zen-link" href="#" rel="noopener" hidden>Another reading</a>
+          <a class="tmore" id="t-zen-link" href="https://zen.joelmharvey.com/" rel="noopener">More at zen.joelmharvey.com</a>
         </div>
         <div class="tbox kanji" id="t-kanji" hidden>
           <div class="tlabel"><span id="t-kanji-when">Kanji of the day</span> <span id="t-kanji-level"></span>
@@ -274,10 +275,122 @@
         if (n > 0 && night.dataset.src) { night.src = night.dataset.src; night.removeAttribute('data-src'); }
         night.style.opacity = n.toFixed(3);
         opening.classList.toggle('night', n >= 0.5);
+        window.skyNight = n;
+        window.dispatchEvent(new Event('skychange'));
       }
       update();
       setInterval(update, 60000);
       window.sunAltitude = sunAltitude;
+    })();
+
+    // A Chuo line train crosses the bridge now and then, as often as the Chuo Rapid runs
+    // at this hour in Tokyo: every 2½ minutes in the weekday morning rush, every 5 in the
+    // day, none between about 00:45 and 04:30. Each direction has its own trains. The
+    // train is drawn column by column, so it grows as it comes nearer and shrinks into the
+    // haze as it goes. The girders are drawn over it. Without motion it stays parked.
+    // ?train=demo sends one every 20 seconds, for checking.
+    (function () {
+      var cv = document.querySelector('canvas.train'), base = document.querySelector('.skyline');
+      if (!cv || !cv.getContext || !base) return;
+      var ctx = cv.getContext('2d');
+      var IW = 1536, IH = 1024, VPX = -1141, HT = 240, E0 = -0.45, LW = 0.01245, PARK = 0.008646;
+      var BX = 279, BY = 562, PASS = 13; // girder layer's place in the picture; seconds per pass
+      function top(x) { return 597 + (597 - 783) / (1460 - VPX) * (x - 1460); }
+      function hgt(x) { return 115 * (x - VPX) / (1460 - VPX); }
+      var img = {}, ready = false, still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var demo = /[?&]train=demo\b/.test(location.search);
+      function load() {
+        var names = ['train-day', 'train-night', 'bridge-day', 'bridge-night'], left = names.length;
+        names.forEach(function (n) {
+          var i = new Image(); i.decoding = 'async';
+          i.onload = function () { if (--left === 0) { ready = true; still ? draw(PARK) : tick(); } };
+          i.src = '/research/assets/' + n + '.webp'; img[n] = i;
+        });
+      }
+      function pos(v, free) {
+        if (/%$/.test(v)) return free * parseFloat(v) / 100;
+        if (/px$/.test(v)) return parseFloat(v);
+        return v === 'left' || v === 'top' ? 0 : v === 'right' || v === 'bottom' ? free : free / 2;
+      }
+      function view() {
+        var w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+        if (!w || !h) return null;
+        if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+        var s = Math.max(w / IW, h / IH), op = getComputedStyle(base).objectPosition.split(' ');
+        return { s: s * dpr, ox: pos(op[0] || '50%', w - IW * s) * dpr, oy: pos(op[1] || '50%', h - IH * s) * dpr, w: cv.width, h: cv.height };
+      }
+      function layer(tex, wf, v, alpha) {
+        if (alpha <= 0) return;
+        var step = 1.5, N = tex.naturalWidth;
+        for (var dx = 0; dx < v.w; dx += step) {
+          var x = (dx - v.ox) / v.s, h = hgt(x);
+          if (h <= 0) continue;
+          var phi = 1 - (1 / h - wf) / LW;
+          if (phi < 0 || phi > 1) continue;
+          var x2 = (dx + step - v.ox) / v.s, phi2 = 1 - (1 / hgt(x2) - wf) / LW;
+          var u = phi * (N - 1), du = Math.max(1, Math.abs(phi2 - phi) * (N - 1));
+          var fade = Math.min(1, Math.max(0, (x - 150) / 250));
+          if (fade <= 0) continue;
+          ctx.globalAlpha = alpha * fade;
+          var y0 = (top(x) + E0 * h) * v.s + v.oy, hh = (1 - E0) * h * v.s;
+          ctx.drawImage(tex, Math.min(N - du, u), 0, du, HT, dx, y0, step + 0.6, hh);
+        }
+        ctx.globalAlpha = 1;
+      }
+      function draw(wf) {
+        var v = view();
+        if (!v) return;
+        ctx.clearRect(0, 0, v.w, v.h);
+        if (wf === null) return;
+        var n = window.skyNight || 0;
+        layer(img['train-day'], wf, v, n < 1 ? 1 : 0);
+        layer(img['train-night'], wf, v, n);
+        var bw = img['bridge-day'].naturalWidth * v.s, bh = img['bridge-day'].naturalHeight * v.s, bx = BX * v.s + v.ox, by = BY * v.s + v.oy;
+        if (n < 1) ctx.drawImage(img['bridge-day'], bx, by, bw, bh);
+        if (n > 0) { ctx.globalAlpha = n; ctx.drawImage(img['bridge-night'], bx, by, bw, bh); ctx.globalAlpha = 1; }
+      }
+      // Headway in minutes at minute m of the day in Tokyo, or 0 when no trains run.
+      var WEEKDAY = [[0, 45, 8], [270, 345, 10], [345, 420, 5], [420, 570, 2.5], [570, 1020, 5], [1020, 1200, 3], [1200, 1380, 5], [1380, 1440, 8]];
+      var HOLIDAY = [[0, 45, 9], [270, 360, 10], [360, 600, 4], [600, 1200, 5], [1200, 1380, 6], [1380, 1440, 9]];
+      function headway(m, bands) { for (var i = 0; i < bands.length; i++) if (m >= bands[i][0] && m < bands[i][1]) return bands[i][2]; return 0; }
+      var fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tokyo', weekday: 'short', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23' });
+      function tokyoNow() {
+        var p = {}; fmt.formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+        var off = /Sat|Sun/.test(p.weekday) || (p.month === '1' && +p.day <= 3);
+        return { min: +p.hour * 60 + +p.minute + +p.second / 60, bands: off ? HOLIDAY : WEEKDAY };
+      }
+      // The pass under way now, if any: which way and how far through (0..1).
+      function passNow() {
+        if (demo) { var t = (Date.now() / 1000) % 20; return t < PASS ? { dir: Math.floor(Date.now() / 20000) % 2, f: t / PASS } : null; }
+        var now = tokyoNow(), span = PASS / 60;
+        for (var dir = 0; dir < 2; dir++) {
+          var t = 270, last = null;
+          while (t < 1485) {
+            var h = headway(t % 1440, now.bands);
+            if (!h) { t += 1; continue; }
+            var dep = (t + (dir ? h / 2 : 0)) % 1440;
+            if (now.min >= dep && now.min < dep + span) last = { dir: dir, f: (now.min - dep) / span };
+            t += h;
+          }
+          if (last) return last;
+        }
+        return null;
+      }
+      var W_IN = 1 / hgt(120), W_OUT = 1 / hgt(IW) - LW - 0.0004, running = false;
+      function frame() {
+        var p = passNow();
+        if (!p) { running = false; draw(null); return; }
+        var f = p.dir ? 1 - p.f : p.f; // dir 0 comes nearer, left to right; dir 1 goes away
+        draw(W_IN + (W_OUT - W_IN) * f);
+        requestAnimationFrame(frame);
+      }
+      function tick() { if (!running && !document.hidden && passNow()) { running = true; requestAnimationFrame(frame); } }
+      window.addEventListener('resize', function () { if (still && ready) draw(PARK); });
+      window.addEventListener('skychange', function () { if (still && ready) draw(PARK); });
+      if (document.readyState === 'complete') setTimeout(load, 800); else window.addEventListener('load', function () { setTimeout(load, 800); });
+      setInterval(function () { if (ready && !still) tick(); }, 1000);
+      window.trainPassNow = passNow;
+      window.trainHeadway = function (m, holiday) { return headway(m, holiday ? HOLIDAY : WEEKDAY); };
     })();
 
     // Today's weather in Tokyo from Open-Meteo, every half hour. Text and our own
@@ -582,7 +695,7 @@
         el('t-zen-title').textContent = body;
         el('t-zen-text').textContent = src ? '— ' + src : '';
         el('t-zen-link').href = 'https://zen.joelmharvey.com/';
-        el('t-zen-link').hidden = !connected;
+        el('t-zen-link').hidden = false;
         el('t-zen').hidden = el('today').hidden = false;
       }
       // ‹ › roll from today's reading through the rest of the dictionary, in its

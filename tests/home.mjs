@@ -147,9 +147,13 @@ await t('today shows zen, kanji and side quest as text, with only safe links', a
   const ex = await page.textContent('#t-kanji-ex');
   const airgap = await page.isHidden('#t-airgap');
   const source = await page.textContent('#t-zen-text');
-  return (zen === 'An open door.' && source === '— Dictionary <i>text</i>' && zenLink === 'https://zen.joelmharvey.com/' && kanji === '青'
+  const zenShown = await page.isVisible('#t-zen-link');
+  // The link to zen.joelmharvey.com shows on every reading, including the rolled-back ones.
+  await page.click('#t-zen-next');
+  const zenShownNext = await page.isVisible('#t-zen-link');
+  return (zen === 'An open door.' && source === '— Dictionary <i>text</i>' && zenLink === 'https://zen.joelmharvey.com/' && zenShown && zenShownNext && kanji === '青'
     && ex === '青年（せいねん）youth' && airgap && errs.length === 0)
-    || `zen=${zen} source=${source} link=${zenLink} kanji=${kanji} ex=${ex} airgapHidden=${airgap} errors=${errs}`;
+    || `zen=${zen} source=${source} link=${zenLink} shown=${zenShown}/${zenShownNext} kanji=${kanji} ex=${ex} airgapHidden=${airgap} errors=${errs}`;
 });
 
 await t('the zen quote leads, with a short source line in place of the editor\'s notes', async () => {
@@ -240,6 +244,22 @@ await t('the picture turns to night as the sun goes down in Tokyo', async () => 
   const ok = out.day.op === 0 && out.day.src === null && !out.day.night && out.night.op === 1 && out.night.src === '/research/assets/tokyo-night.webp' && out.night.night && out.night.loaded === 1536
     && out.day.errs === 0 && out.night.errs === 0 && alt[0] > 29 && alt[0] < 33 && alt[1] < 0 && alt[1] > -3;
   return ok || JSON.stringify({ out, alt });
+});
+
+await t('a Chuo line train crosses the bridge, behind the girders, as often as the Chuo Rapid runs', async () => {
+  const { page, ctx, errs } = await open('/?train=demo');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  // Wait for a pass to be well under way, then look for train pixels on the canvas.
+  await page.waitForFunction(() => { const p = window.trainPassNow && window.trainPassNow(); return p && p.f > 0.35 && p.f < 0.65; }, null, { timeout: 30000 });
+  await page.waitForTimeout(250);
+  const r = await page.evaluate(() => {
+    const c = document.querySelector('canvas.train'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let on = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200 && d[i] > 190 && d[i + 1] < 140 && d[i + 2] < 120) on++; // the orange stripe
+    const hw = [window.trainHeadway(8 * 60, false), window.trainHeadway(12 * 60, false), window.trainHeadway(2 * 60, false), window.trainHeadway(8 * 60, true), window.trainHeadway(20, false)];
+    return { on, w: c.width, h: c.height, hw };
+  });
+  await ctx.close();
+  return (r.on > 150 && r.w > 0 && String(r.hw) === '2.5,5,0,4,8' && errs.length === 0) || JSON.stringify({ ...r, errs });
 });
 
 const WX = (code, isDay, rain) => ({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'application/json',

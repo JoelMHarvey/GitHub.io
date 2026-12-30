@@ -11,7 +11,7 @@
   <meta property="og:title" content="Joel Harvey · Technology leader in Tokyo">
   <meta property="og:image" content="https://joelmharvey.com/research/assets/tokyo.webp">
   <meta property="og:description" content="Trading systems, independent software and psychology research.">
-  <link rel="stylesheet" href="/research/assets/portfolio.css">
+  <link rel="stylesheet" href="/research/assets/portfolio.css?v=20261230b">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -41,14 +41,14 @@
       <img class="skyline" alt="Woodblock-style view of Tokyo Tower, a train crossing the river and Mount Fuji at sunrise" src="/research/assets/tokyo.webp" width="1536" height="1024" fetchpriority="high">
       <!-- Today's weather in the sky beside Tokyo Tower: Open-Meteo, free for a
            personal page, no key; its data is CC BY 4.0, hence the credit. -->
-      <div class="sky">
-        <div class="wx" id="wx" hidden>
-          <span class="wx-label">Tokyo today</span>
-          <span class="wx-now"><span class="wx-icon" id="wx-icon" aria-hidden="true"></span><span id="wx-temp"></span></span>
-          <span class="wx-desc" id="wx-desc"></span>
-          <span class="wx-range" id="wx-range"></span>
-          <a class="wx-credit" href="https://open-meteo.com/" rel="noopener">Weather: Open-Meteo</a>
-        </div>
+      <div class="wx" id="wx" hidden>
+        <span class="wx-label">Tokyo today</span>
+        <span class="wx-now"><span class="wx-icon" id="wx-icon" aria-hidden="true"></span><span id="wx-temp"></span></span>
+        <span class="wx-desc" id="wx-desc"></span>
+        <span class="wx-range" id="wx-range"></span>
+        <span class="wx-range" id="wx-rain" hidden></span>
+        <a class="wx-credit" href="https://open-meteo.com/" rel="noopener">Weather: Open-Meteo</a>
+      </div>
       </div>
     </section>
     <div class="shell panels">
@@ -266,6 +266,41 @@
         snow: '<path d="M6.5 14.5h11a3.6 3.6 0 0 0 .4-7.2 5 5 0 0 0-9.6 1.3A3 3 0 0 0 6.5 14.5z"/><path d="M8 18.5h.01M12 20h.01M16 18.5h.01M10 21.5h.01M14 21.5h.01"/>',
         storm: '<path d="M6.5 14h11a3.6 3.6 0 0 0 .4-7.2 5 5 0 0 0-9.6 1.3A3 3 0 0 0 6.5 14z"/><path d="M12.5 14.5l-2 3.5h3l-2 3.5"/>'
       };
+      // The card goes in the open sky to the right of Tokyo Tower. That sky is a
+      // fixed patch of the picture (x 1160–1520, y 20–345 of its 1536 × 1024), so
+      // work out where the patch lands at this window size, as the browser
+      // crops the picture to cover its box. Where it is too narrow for the card
+      // (phones), the weather is one line beside the clock instead.
+      var ready = false, SKY = { x0: 1160, x1: 1520, y0: 20, y1: 345 };
+      function pos(v, free) {
+        v = String(v || '50%');
+        if (/%$/.test(v)) return free * parseFloat(v) / 100;
+        if (/px$/.test(v)) return parseFloat(v);
+        return { left: 0, top: 0, right: free, bottom: free }[v] !== undefined ? { left: 0, top: 0, right: free, bottom: free }[v] : free / 2;
+      }
+      function place() {
+        if (!ready) return;
+        var img = document.querySelector('.skyline'), card = document.getElementById('wx'), mini = document.getElementById('wx-mini');
+        var fits = false;
+        if (img && img.naturalWidth && img.offsetParent) {
+          var r = img.getBoundingClientRect(), o = img.offsetParent.getBoundingClientRect();
+          var s = Math.max(r.width / img.naturalWidth, r.height / img.naturalHeight);
+          var op = (getComputedStyle(img).objectPosition || '50% 50%').split(/\s+/);
+          var ox = pos(op[0], r.width - img.naturalWidth * s), oy = pos(op[1], r.height - img.naturalHeight * s);
+          var k = img.naturalWidth / 1536;
+          var x0 = Math.max(r.left, r.left + ox + SKY.x0 * k * s), x1 = Math.min(r.right - 6, r.left + ox + SKY.x1 * k * s);
+          var y0 = Math.max(r.top + 4, r.top + oy + SKY.y0 * k * s), y1 = Math.min(r.bottom, r.top + oy + SKY.y1 * k * s);
+          card.hidden = false;                          // measure it where it would go
+          card.style.left = (x0 - o.left) + 'px'; card.style.top = (y0 - o.top) + 'px'; card.style.width = (x1 - x0) + 'px';
+          // Nothing spills sideways, and the card is no taller than the patch of sky.
+          fits = x1 - x0 > 0 && card.clientWidth > 0 && card.scrollWidth <= card.clientWidth + 1 && card.offsetHeight <= y1 - y0 + 1;
+          card.dataset.room = Math.round(x1 - x0) + 'x' + Math.round(y1 - y0) + ' for ' + card.scrollWidth + 'x' + card.offsetHeight;
+        }
+        card.hidden = !fits;
+        mini.hidden = fits;
+      }
+      window.addEventListener('resize', place);
+      var sky = document.querySelector('.skyline'); if (sky && !sky.complete) sky.addEventListener('load', place);
       function kind(code) { for (var i = 0; i < W.length; i++) if (W[i][0].indexOf(code) >= 0) return W[i]; return null; }
       var num = function (x) { return typeof x === 'number' && isFinite(x); };
       function load() {
@@ -277,7 +312,7 @@
             if (!w || !num(c.temperature_2m)) return;
             var icon = w[2] === 'sun' && c.is_day === 0 ? 'moon' : w[2];
             var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-            svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('width', '30'); svg.setAttribute('height', '30');
+            svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('width', '26'); svg.setAttribute('height', '26');
             svg.setAttribute('fill', 'none'); svg.setAttribute('stroke', 'currentColor'); svg.setAttribute('stroke-width', '1.5');
             svg.setAttribute('stroke-linecap', 'round'); svg.setAttribute('stroke-linejoin', 'round');
             svg.innerHTML = P[icon];   // our own drawings above, never the answer's text
@@ -288,11 +323,12 @@
             var hi = d && d.temperature_2m_max && d.temperature_2m_max[0], lo = d && d.temperature_2m_min && d.temperature_2m_min[0];
             var rain = d && d.precipitation_probability_max && d.precipitation_probability_max[0];
             var range = num(hi) && num(lo) ? 'High ' + Math.round(hi) + '° · Low ' + Math.round(lo) + '°' : '';
-            if (num(rain) && rain >= 20) range += (range ? ' · ' : '') + Math.round(rain) + '% rain';
             document.getElementById('wx-range').textContent = range;
-            document.getElementById('wx').hidden = false;
-            var mini = document.getElementById('wx-mini');
-            mini.textContent = ' · ' + t + ' ' + w[1].toLowerCase(); mini.hidden = false;
+            var rl = document.getElementById('wx-rain');
+            rl.textContent = num(rain) && rain >= 20 ? Math.round(rain) + '% chance of rain' : '';
+            rl.hidden = !rl.textContent;
+            document.getElementById('wx-mini').textContent = ' · ' + t + ' ' + w[1].toLowerCase();
+            ready = true; place();
           })
           .catch(function () {});
       }

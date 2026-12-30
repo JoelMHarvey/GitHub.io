@@ -8,7 +8,7 @@
   <meta name="description" content="Joel Harvey: technology leader in Tokyo, and the small tools he builds in his own time.">
   <meta name="theme-color" content="#f6f8fb">
   <style>
-    * { box-sizing: border-box; margin: 0; }
+    * { box-sizing: border-box; margin: 0; min-width: 0; }
     :root {
       --bg: #f6f8fb; --card: #ffffff; --ink: #14233a; --mut: #4c5d73; --dim: #7a8aa0;
       --line: #dfe5ee; --accent: #1f5fd1; --accent-soft: #e8f0fd; --warm: #e8a33b;
@@ -16,99 +16,117 @@
     html { -webkit-text-size-adjust: 100%; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", sans-serif;
-      background: var(--bg); color: var(--ink); line-height: 1.55;
-      display: flex; justify-content: center; padding: clamp(1.2rem, 4vw, 3rem);
+      background: var(--bg); color: var(--ink); line-height: 1.5;
+      min-height: 100vh;
     }
-    main { max-width: 760px; width: 100%; }
     a { color: var(--accent); }
 
-    header { margin: 2rem 0 2.4rem; }
-    h1 { font-size: clamp(2.1rem, 6vw, 2.9rem); font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; }
-    h1 .dot { color: var(--warm); }
-    .role { color: var(--mut); font-size: 1.08rem; margin-top: 0.35rem; font-weight: 500; }
-    .about { margin-top: 1.2rem; font-size: 1.02rem; max-width: 40em; }
-    .about + .about { margin-top: 0.7rem; }
+    /* Desktop: the introduction on the left, the apps on the right, all on
+       one screen under the headlines. Narrow screens: one column. */
+    .wrap {
+      max-width: 1240px; margin: 0 auto; padding: clamp(1.2rem, 3vw, 2.4rem) clamp(1rem, 3vw, 2.4rem);
+      display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3.5rem);
+      min-height: calc(100vh - 3rem); align-content: center;
+    }
+    @media (max-width: 860px) { .wrap { grid-template-columns: minmax(0, 1fr); min-height: 0; } }
 
-    .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; }
+    .intro { align-self: start; position: sticky; top: 1.5rem; }
+    @media (max-width: 860px) { .intro { position: static; } }
+    h1 { font-size: clamp(2rem, 4vw, 2.6rem); font-weight: 700; letter-spacing: -0.025em; line-height: 1.1; }
+    h1 .dot { color: var(--warm); }
+    .role { color: var(--mut); font-size: 1.02rem; margin-top: 0.3rem; font-weight: 500; }
+    .about { margin-top: 0.9rem; font-size: 0.95rem; color: var(--ink); }
+    .about + .about { margin-top: 0.55rem; color: var(--mut); }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.2rem; }
     .btn {
-      display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.6rem 1.05rem;
-      border-radius: 10px; font-weight: 600; font-size: 0.95rem; text-decoration: none;
+      display: inline-flex; align-items: center; padding: 0.5rem 0.9rem; border-radius: 9px;
+      font-weight: 600; font-size: 0.9rem; text-decoration: none;
       border: 1px solid var(--line); background: var(--card); color: var(--ink);
       transition: border-color 0.15s, box-shadow 0.15s;
     }
     .btn:hover { border-color: var(--accent); box-shadow: 0 2px 10px rgba(31,95,209,0.12); }
     .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .btn.primary:hover { box-shadow: 0 2px 12px rgba(31,95,209,0.3); }
     .btn[hidden] { display: none; }
 
-    h2 {
-      font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--dim);
-      margin: 0 0 0.85rem; display: flex; align-items: center; gap: 0.7rem; font-weight: 600;
-    }
-    h2::after { content: ""; flex: 1; height: 1px; background: var(--line); }
-    .lead { color: var(--mut); margin: -0.3rem 0 1rem; font-size: 0.95rem; }
+    .small { margin-top: 1.4rem; font-size: 0.8rem; color: var(--dim); display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; }
+    .small a { color: var(--mut); text-decoration: none; }
+    .small a:hover { color: var(--accent); }
+
+    h2 { font-size: 1.05rem; font-weight: 600; }
+    .lead { color: var(--mut); font-size: 0.85rem; margin-top: 0.1rem; }
 
     /* One group per registry section. A group with no app in it is not shown. */
-    .group { margin-top: 1.6rem; }
+    .group { margin-top: 1rem; }
     .group:not(:has(a)) { display: none; }
-    h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.6rem; color: var(--ink); }
+    h3 { font-size: 0.78rem; font-weight: 600; color: var(--dim); margin-bottom: 0.4rem; }
 
-    .links { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
-    @media (max-width: 580px) { .links { grid-template-columns: 1fr; } }
+    .links { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.55rem; }
     .links > a {
-      display: flex; gap: 0.8rem; align-items: flex-start; background: var(--card);
-      border: 1px solid var(--line); border-radius: 12px; padding: 0.95rem 1.05rem;
+      display: flex; gap: 0.65rem; align-items: flex-start; background: var(--card);
+      border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem 0.75rem;
       color: var(--ink); text-decoration: none;
-      transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
-    .links > a:hover { border-color: var(--accent); box-shadow: 0 4px 16px rgba(20,35,58,0.08); transform: translateY(-1px); }
+    .links > a:hover { border-color: var(--accent); box-shadow: 0 3px 12px rgba(20,35,58,0.08); }
     .ico {
-      font-size: 1.2rem; line-height: 1; flex: none; width: 2.2rem; height: 2.2rem; border-radius: 9px;
+      font-size: 1rem; line-height: 1; flex: none; width: 1.9rem; height: 1.9rem; border-radius: 8px;
       background: var(--accent-soft); display: flex; align-items: center; justify-content: center;
     }
-    .links b { font-weight: 600; display: block; }
-    .links span { display: block; color: var(--mut); font-size: 0.87rem; margin-top: 0.15rem; line-height: 1.45; }
-
-    #work { margin-top: 2.6rem; }
-
-    footer {
-      margin-top: 3.2rem; padding-top: 1.2rem; border-top: 1px solid var(--line);
-      font-size: 0.85rem; color: var(--dim); display: flex; flex-wrap: wrap; gap: 0.5rem 1.3rem;
+    .links b { font-weight: 600; font-size: 0.92rem; display: block; }
+    /* Two lines of the registry's words; the rest is behind the link. */
+    .links span {
+      display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+      color: var(--mut); font-size: 0.8rem; margin-top: 0.1rem; line-height: 1.35;
     }
-    footer a { color: var(--mut); text-decoration: none; }
-    footer a:hover { color: var(--accent); }
-    footer .right { margin-left: auto; }
 
-    /* Latest headlines (BBC News, from news.joelmharvey.com/api/public), typed out a letter at a time. */
-    .news { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.6rem; padding-bottom: 0.9rem; margin-bottom: 0.2rem; border-bottom: 1px solid var(--line); }
+    /* Latest headlines (BBC News, from news.joelmharvey.com/api/public), typed
+       out a letter at a time, in a strip across the top of the page. */
+    .news {
+      display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.7rem;
+      max-width: 1240px; margin: 0 auto; padding: 0.7rem clamp(1rem, 3vw, 2.4rem);
+    }
+    .newsbar { background: var(--card); border-bottom: 1px solid var(--line); }
+    .newsbar:has(.news[hidden]) { display: none; }
     .news[hidden] { display: none; }
     .news-tag { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #fff; background: #c8102e; border-radius: 4px; padding: 0.1rem 0.4rem; }
-    footer a.news-line { flex: 1 1 18rem; color: var(--ink); font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.85rem; min-height: 1.4em; }
-    footer a.news-line:hover { color: var(--accent); }
+    .news a.news-line { flex: 1 1 18rem; color: var(--ink); text-decoration: none; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.85rem; min-height: 1.4em; }
+    .news a.news-line:hover { color: var(--accent); }
     .news-cursor { display: inline-block; width: 0.55em; height: 1em; margin-left: 1px; vertical-align: -0.15em; background: #c8102e; animation: newsblink 1s steps(1) infinite; }
     @keyframes newsblink { 50% { opacity: 0; } }
     .news-meta { font-size: 0.78rem; color: var(--dim); white-space: nowrap; }
-    footer .news-meta a { color: var(--dim); }
+    .news-meta a { color: var(--dim); }
     @media (prefers-reduced-motion: reduce) { .news-cursor { animation: none; } }
   </style>
 </head>
 <body>
-  <main>
-    <header>
+  <div class="newsbar">
+    <div class="news" id="news" hidden aria-label="Latest headlines">
+      <span class="news-tag">Latest</span>
+      <a class="news-line" id="news-link" href="#" rel="noopener"><span id="news-text"></span><span class="news-cursor" aria-hidden="true"></span></a>
+      <span class="news-meta"><span id="news-time"></span> · <a id="news-credit" href="https://www.bbc.co.uk/news" rel="noopener">BBC News</a></span>
+    </div>
+  </div>
+  <main class="wrap">
+    <header class="intro">
       <h1>Joel Harvey<span class="dot">.</span></h1>
       <p class="role">Technology leader in Tokyo</p>
       <p class="about">For more than twenty-five years I have run production support, incident
-        management and site reliability for trading businesses, in London, Hong Kong, Singapore
-        and now Tokyo. The work I care about most is building teams that keep critical systems
-        running, and that recover fast when they don't.</p>
-      <p class="about">In my own time I build small, careful tools: games for learning Japanese,
-        a guide to meditation, and everyday helpers. I also study psychology with the Open
-        University, and I'm learning Japanese, Italian and Spanish.</p>
+        management and site reliability for trading businesses in London, Hong Kong, Singapore
+        and Tokyo: building teams that keep critical systems running, and recover fast when
+        they don't.</p>
+      <p class="about">In my own time I build small tools for learning languages, meditation and
+        everyday life, and I study psychology with the Open University.</p>
       <div class="actions">
         <a class="btn primary" href="/cv/">Résumé</a>
         <a class="btn" id="linkedin" href="https://www.linkedin.com/in/joelmarstonharvey/" rel="me noopener">LinkedIn</a>
         <a class="btn" href="https://github.com/JoelMHarvey" rel="me noopener">GitHub</a>
       </div>
+      <footer class="small">
+        <a href="mailto:joelharvey@me.com">joelharvey@me.com</a>
+        <a href="/lostphone/">Found my phone?</a>
+        <a href="/me/" rel="nofollow">Sign in</a>
+      </footer>
     </header>
 
     <section id="work">
@@ -207,18 +225,9 @@
     </div>
       </div>
     </section>
-
-    <footer>
-      <div class="news" id="news" hidden aria-label="Latest headlines">
-        <span class="news-tag">Latest</span>
-        <a class="news-line" id="news-link" href="#" rel="noopener"><span id="news-text"></span><span class="news-cursor" aria-hidden="true"></span></a>
-        <span class="news-meta"><span id="news-time"></span> · <a id="news-credit" href="https://www.bbc.co.uk/news" rel="noopener">BBC News</a></span>
-      </div>
-      <a href="mailto:joelharvey@me.com">joelharvey@me.com</a>
-      <a href="/lostphone/">Found my phone?</a>
-      <a class="right" href="/me/" rel="nofollow">Sign in</a>
-    </footer>
   </main>
+
+
   <script>
     // The apps shown here come from the switches in the private area. The
     // list baked into this page is .github/registry/public.txt; when the live
@@ -260,7 +269,7 @@
     })();
   </script>
   <script>
-    // Latest headlines in the footer, from news.joelmharvey.com/api/public. That
+    // Latest headlines across the top of the page, from news.joelmharvey.com/api/public. That
     // feed carries only outlets whose terms allow their headlines on another
     // site (today the BBC), each credited and linked to its own story. The five
     // newest take turns, each typed out a letter at a time. If the feed does not

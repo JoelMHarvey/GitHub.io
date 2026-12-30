@@ -64,12 +64,13 @@ await t('the front page asks for no password', async () => {
   return !gate && visible && errs.length === 0 || `gate=${!!gate} visible=${visible} errors=${errs}`;
 });
 
-await t('with no headline feed, the footer headline line stays hidden', async () => {
+await t('with no headline feed, the headline strip stays hidden', async () => {
   const { page, errs } = await open('/');
-  return (await page.isHidden('#news')) && errs.length === 0 || `errors=${errs}`;
+  const bar = await page.$eval('.newsbar', (b) => getComputedStyle(b).display);
+  return (await page.isHidden('#news')) && bar === 'none' && errs.length === 0 || `bar=${bar} errors=${errs}`;
 });
 
-await t('footer headlines are typed out as text, credited, and only https links are used', async () => {
+await t('headlines are typed out as text, credited, and only https links are used', async () => {
   const now = Date.now();
   const news = { items: [
     { id: 'a', t: 'Harbour <b>reopens</b>', s: 'bbc', url: 'https://www.bbc.co.uk/news/a', at: now, credit: 'BBC News' },
@@ -80,7 +81,8 @@ await t('footer headlines are typed out as text, credited, and only https links 
   const href = await page.getAttribute('#news-link', 'href');
   const credit = await page.textContent('#news-credit');
   const bold = await page.$('#news-text b');
-  return href === 'https://www.bbc.co.uk/news/a' && credit === 'BBC News' && !bold && errs.length === 0
+  const top = await page.$eval('.newsbar', (b) => b.getBoundingClientRect().top);
+  return href === 'https://www.bbc.co.uk/news/a' && credit === 'BBC News' && !bold && top === 0 && errs.length === 0
     || `href=${href} credit=${credit} bold=${!!bold} errors=${errs}`;
 });
 

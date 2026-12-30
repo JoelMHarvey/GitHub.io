@@ -220,6 +220,68 @@ await t('the résumé page loads, with no draft note left', async () => {
   return draft && jobs >= 7 && errs.length === 0 || `draft=${draft} jobs=${jobs} errors=${errs}`;
 });
 
+await t('the research link is visible with a live or fallback showcase', async () => {
+  for (const live of [undefined, { apps: [] }]) {
+    const { page, ctx } = await open('/', { live });
+    const link = page.locator('.links[data-section="research"] a[href="/research/"]');
+    if (!(await link.isVisible())) { await ctx.close(); return 'research link hidden'; }
+    await link.click();
+    if (!(await page.getByRole('heading', { name: 'Research', exact: true }).isVisible())) {
+      await ctx.close(); return 'research index did not load';
+    }
+    await ctx.close();
+  }
+  return true;
+});
+
+await t('the research project is readable and all disclosures work on mobile', async () => {
+  const { page, errs, ctx } = await open('/research/');
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.getByRole('link', { name: 'Explore the project' }).click();
+  const title = await page.getByRole('heading', { name: 'When Treatment Becomes Risk', exact: true }).isVisible();
+  const ids = ['evidence', 'references', 'methodology', 'diary', 'questions', 'corrections'];
+  for (const id of ids) {
+    const disclosure = page.locator('#' + id);
+    await page.locator('.side a[href="#' + id + '"]').click();
+    if (!(await disclosure.evaluate(d => d.open))) { await ctx.close(); return id + ' did not open'; }
+    await disclosure.locator('summary').focus();
+    await page.keyboard.press('Enter');
+    if (await disclosure.evaluate(d => d.open)) { await ctx.close(); return id + ' did not close by keyboard'; }
+    await page.goto(BASE + '/research/when-treatment-becomes-risk/');
+  }
+  const noOverflow = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+  const referenceCount = await page.locator('#references a').count();
+  const result = title && noOverflow && referenceCount >= 2 && errs.length === 0;
+  await ctx.close();
+  return result || 'research title, references, layout or console check failed';
+});
+
+await t('the second research article and its references are accessible', async () => {
+  const { page, ctx, errs } = await open('/research/when-treatment-becomes-risk/');
+  await page.getByRole('link', { name: 'Learning from the People We Could Not Save' }).click();
+  const title = await page.getByRole('heading', { name: 'Learning from the People We Could Not Save' }).isVisible();
+  await page.getByText('References', { exact: true }).click();
+  const refs = await page.locator('details[open] a').count();
+  await ctx.close();
+  return title && refs === 3 && errs.length === 0 || 'article, references or console check failed';
+});
+await t('both research articles show where to find support', async () => {
+  const { page, ctx } = await open('/research/when-treatment-becomes-risk/');
+  const first = await page.locator('.note.support').innerText();
+  await page.goto(BASE + '/research/when-treatment-becomes-risk/learning-from-the-people-we-could-not-save/');
+  const second = await page.locator('.note.support').innerText();
+  await ctx.close();
+  const ok = (x) => /0800-300-8355/.test(x) && /116 123/.test(x);
+  return (ok(first) && ok(second)) || `first=${first} second=${second}`;
+});
+
+await t('the signed-in home links to the separate research workspace', async () => {
+  const { page, ctx } = await open('/me/', { unlocked: true });
+  const visible = await page.getByRole('link', { name: /Research workspace/ }).isVisible();
+  const href = await page.getByRole('link', { name: /Research workspace/ }).getAttribute('href');
+  await ctx.close();
+  return visible && href === '/me/research/' || 'private research link missing';
+});
 await browser.close();
 if (fails.length) { console.error('FAIL\n' + fails.join('\n')); process.exit(1); }
 console.log('home: all passed');

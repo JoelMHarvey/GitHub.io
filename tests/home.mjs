@@ -94,7 +94,21 @@ await t('headlines are typed out as text, credited, and only https links are use
     || `href=${href} credit=${credit} bold=${!!bold} errors=${errs}`;
 });
 
-await t('only the newest headline shows, and a reload does not type it out again', async () => {
+await t('the five newest take turns, newest first, with their place in the turn', async () => {
+  const now = Date.now();
+  const items = [0, 1, 2, 3, 4, 5].map((k) => ({ id: 'h' + k, t: 'Headline number ' + k, s: 'bbc', url: 'https://www.bbc.co.uk/news/h' + k, at: now - k * 600000, credit: 'BBC News' }));
+  const { page, errs, ctx } = await open('/', { news: { items } });
+  await page.waitForFunction(() => document.getElementById('news-text').textContent === 'Headline number 0', null, { timeout: 8000 });
+  const first = await page.textContent('#news-time');
+  await page.waitForFunction(() => document.getElementById('news-text').textContent === 'Headline number 1', null, { timeout: 15000 });
+  const second = await page.textContent('#news-time');
+  const href = await page.getAttribute('#news-link', 'href');
+  await ctx.close();
+  return /1 of 5$/.test(first) && /2 of 5$/.test(second) && href === 'https://www.bbc.co.uk/news/h1' && errs.length === 0
+    || `first=${first} second=${second} href=${href} errors=${errs}`;
+});
+
+await t('the newest headline comes first, and a reload does not type it out again', async () => {
   const now = Date.now();
   const full = 'Newest headline, long enough to see whether it is typed out again';
   const news = { items: [

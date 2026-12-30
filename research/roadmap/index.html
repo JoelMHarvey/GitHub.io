@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore 120 research questions by topic, research value and student feasibility. Each includes a method, sources and a reusable Deep Research prompt.">
+  <meta name="theme-color" content="#faf8f3">
+  <title>Research roadmap | Joel Harvey</title>
+  <link rel="apple-touch-icon" href="/apple-touch-paper.png">
+  <link rel="stylesheet" href="/research/research.css">
+  <link rel="stylesheet" href="/research/journal.css">
+</head>
+<body>
+<div class="page journal">
+  <header class="site-header">
+    <a class="brand" href="/">Joel Harvey<span class="dot">.</span></a>
+    <nav aria-label="Site navigation"><a href="/">Home</a><a href="/#work">Work</a><a href="/cv/">Résumé</a><a href="/research/" aria-current="page">Research</a></nav>
+  </header>
+  <main class="road">
+    <a class="back" href="/research/">← Research journal</a>
+    <h1>Research roadmap</h1>
+    <p class="lead">Explore 120 questions across 12 topics. Open a question for a suggested method, starting sources and a prompt you can copy into Deep Research.</p>
+    <details class="guide">
+      <summary>How the questions are ranked</summary>
+      <div class="details-body">
+        <p>Seven topics follow the journal, one explores experimental design and four are further ideas. All are proposals. Check for recent work before starting a study.</p>
+        <p>Each question has four planning scores from 1 to 5. Scientific value carries 30%, originality and feasibility each carry 25%, and available evidence carries 20%. A high score means a question looks worth investigating. It says nothing about which answer is right.</p>
+        <p>Desk studies use published or simulated material. Some need a supervisor, specialist skills or a research partner. Agree the scope and any ethics review with your institution. AI helped develop these suggestions. Check sources and assumptions independently.</p>
+      </div>
+    </details>
+    <form id="filters" hidden role="search" aria-label="Find a research question">
+      <label>Search<input type="search" id="keywords" placeholder="Topic, question or ID" autocomplete="off"></label>
+      <label>Topic<select id="topic"><option value="">All 12 topics</option>
+        <optgroup label="Journal projects"><option value="A">The Anatomy of Suffering</option><option value="D">When Dentistry Becomes Commerce</option><option value="C">Who Makes the Next Contact?</option><option value="T">When Treatment Becomes Risk</option><option value="W">When Work Stops</option><option value="H">Talking and Doing</option><option value="V">Feelings and Thoughts</option></optgroup>
+        <optgroup label="Study design"><option value="G">Embodied awareness and emotional recovery</option></optgroup>
+        <optgroup label="Further ideas"><option value="B">Borderline personality disorder</option><option value="N">Becoming a therapist</option><option value="S">How Scottish crime is reported</option><option value="M">Men’s mental health beyond therapy</option></optgroup></select></label>
+      <label>Student scope<select id="scope"><option value="">All studies</option><option value="desk">All desk studies</option><option value="5">Independent desk study</option><option value="4">Supervised desk study</option><option value="3">Extra support needed</option><option value="2">Research partner needed</option></select></label>
+      <label>Rank by<select id="sort"><option value="">Overall score</option><option value="0">Scientific value</option><option value="1">Originality</option><option value="2">Feasibility</option><option value="3">Available evidence</option><option value="id">Question ID</option></select></label>
+    </form>
+    <div class="results-head"><p id="count" role="status"></p><button type="button" id="reset" hidden>Clear filters</button></div>
+    <div id="results" tabindex="-1"></div>
+    <div id="pager" hidden><button id="prev" type="button">← Previous</button><span id="position"></span><button id="next" type="button">Next →</button></div>
+    <noscript><p>Enable JavaScript for filters and prompts. The leading question in each topic is listed below.</p><ul><li><b>The Anatomy of Suffering</b> · Can brief studies distinguish shorter rumination from a lower average level?</li><li><b>When Dentistry Becomes Commerce</b> · Can a patient trace a root canal quote through to a possible crown?</li><li><b>Who Makes the Next Contact?</b> · How much can the denominator change the apparent response rate?</li><li><b>When Treatment Becomes Risk</b> · Can a young adult find who should review a new antidepressant and when?</li><li><b>When Work Stops</b> · Do Japanese studies start the retirement clock at the same event?</li><li><b>Talking and Doing</b> · Which features change together when counselling moves outside?</li><li><b>Feelings and Thoughts</b> · Are early retreat departures included in follow-up about harm?</li><li><b>Embodied awareness and emotional recovery</b> · Can the same distress score hide opposite recovery patterns?</li><li><b>Borderline personality disorder</b> · Does an adversity association survive equally impaired comparison groups?</li><li><b>Becoming a therapist</b> · When confidence rises, does independently rated skill rise too?</li><li><b>How Scottish crime is reported</b> · How often does a crime headline change when counts become population rates?</li><li><b>Men’s mental health beyond therapy</b> · When does comparing depression scores across groups become defensible?</li></ul></noscript>
+  </main>
+  <script src="questions.js"></script>
+  <script src="roadmap.js"></script>
+  <footer><p>Joel Harvey · Independent student research · <a href="/">joelmharvey.com</a></p><p>Research is exploratory, not clinical advice or a statement of university endorsement.</p></footer>
+</div>
+</body>
+</html>

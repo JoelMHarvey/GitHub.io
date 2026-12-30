@@ -117,6 +117,11 @@ await t('a switch sends the change and marks the card', async () => {
     || `before=${before} after=${after} posted=${JSON.stringify(posted)} errors=${errs}`;
 });
 
+await t('the private area asks no second password', async () => {
+  const { page } = await open('/me/');
+  return !(await page.$('#jmh-gate')) || 'gate shown';
+});
+
 await t('the résumé page loads, with no draft note left', async () => {
   const { page, errs } = await open('/cv/');
   const draft = !(await page.$('#draft'));

@@ -11,7 +11,7 @@
   <meta property="og:title" content="Joel Harvey · Technology leader in Tokyo">
   <meta property="og:image" content="https://joelmharvey.com/research/assets/tokyo.webp">
   <meta property="og:description" content="Trading systems, independent software and psychology research.">
-  <link rel="stylesheet" href="/research/assets/portfolio.css?v=20261230b">
+  <link rel="stylesheet" href="/research/assets/portfolio.css?v=20261231a">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -39,6 +39,7 @@
         </div>
       </div>
       <img class="skyline" alt="Woodblock-style view of Tokyo Tower, a train crossing the river and Mount Fuji at sunrise" src="/research/assets/tokyo.webp" width="1536" height="1024" fetchpriority="high">
+      <img class="skyline skyline-night" alt="" aria-hidden="true" data-src="/research/assets/tokyo-night.webp" width="1536" height="1024" decoding="async">
       <!-- Today's weather in the sky beside Tokyo Tower: Open-Meteo, free for a
            personal page, no key; its data is CC BY 4.0, hence the credit. -->
       <div class="wx" id="wx" hidden>
@@ -238,13 +239,46 @@
     </div>
   </main>
   <footer>
-    <div class="shell foot"><span>© Joel Harvey</span><a href="mailto:joelharvey@me.com">joelharvey@me.com</a><a href="https://found.joelmharvey.com">Found my phone?</a><a href="/me/" rel="nofollow">Sign in</a><small id="fx" hidden></small></div>
+    <div class="shell foot"><span>© Joel Harvey</span><a href="mailto:joelharvey@me.com">joelharvey@me.com</a><a href="https://found.joelmharvey.com">Found my phone?</a><a href="/me/" rel="nofollow">Sign in</a><a id="fx" href="https://xe.joelmharvey.com" hidden></a></div>
   </footer>
   <script>
     const clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tokyo', hour:'2-digit', minute:'2-digit' });
     function tick() { document.getElementById('local').textContent = clock.format(new Date()) + ' JST'; }
     tick();
     setInterval(tick, 15000);
+
+    // Night falls on the picture as it does in Tokyo: the night version fades in as the
+    // sun goes down (fully night 9° below the horizon) and out again at dawn. ?sky=night,
+    // ?sky=day or ?sky=0.5 fixes it, for checking.
+    (function () {
+      var night = document.querySelector('.skyline-night'), opening = document.querySelector('.opening');
+      if (!night || !opening) return;
+      var rad = Math.PI / 180;
+      function sunAltitude(date, lat, lon) {
+        var d = date.getTime() / 86400000 + 2440587.5 - 2451545.0;
+        var g = (357.529 + 0.98560028 * d) * rad, q = 280.459 + 0.98564736 * d;
+        var L = (q + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * rad, e = (23.439 - 0.00000036 * d) * rad;
+        var ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)), dec = Math.asin(Math.sin(e) * Math.sin(L));
+        var lst = ((280.46061837 + 360.98564736629 * d + lon) % 360) * rad;
+        var h = lst - ra, la = lat * rad;
+        return Math.asin(Math.sin(la) * Math.sin(dec) + Math.cos(la) * Math.cos(dec) * Math.cos(h)) / rad;
+      }
+      var fixed = (location.search.match(/[?&]sky=(night|day|0?\.\d+|1)\b/) || [])[1];
+      function amount() {
+        if (fixed) return fixed === 'night' ? 1 : fixed === 'day' ? 0 : Math.min(1, Math.max(0, parseFloat(fixed)));
+        var t = Math.min(1, Math.max(0, (2 - sunAltitude(new Date(), 35.6762, 139.6503)) / 11));
+        return t * t * (3 - 2 * t);
+      }
+      function update() {
+        var n = amount();
+        if (n > 0 && night.dataset.src) { night.src = night.dataset.src; night.removeAttribute('data-src'); }
+        night.style.opacity = n.toFixed(3);
+        opening.classList.toggle('night', n >= 0.5);
+      }
+      update();
+      setInterval(update, 60000);
+      window.sunAltitude = sunAltitude;
+    })();
 
     // Today's weather in Tokyo from Open-Meteo, every half hour. Text and our own
     // drawings only; nothing from the answer is inserted as markup.
@@ -350,7 +384,7 @@
           el.textContent = 'USD/JPY ' + f(r.JPY, 2) + ' · GBP/JPY ' + f(r.JPY / r.GBP, 2) + ' · NZD/JPY ' + f(r.JPY / r.NZD, 2)
             + ' · GBP/USD ' + f(1 / r.GBP, 4) + ' · NZD/USD ' + f(1 / r.NZD, 4);
           var day = /^\d{4}-\d{2}-\d{2}$/.test(j.date || '') ? new Date(j.date + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '';
-          el.title = 'Reference rates' + (day ? ' for ' + day : '') + ', from Frankfurter (frankfurter.dev)';
+          el.title = 'Reference rates' + (day ? ' for ' + day : '') + ', from Frankfurter (frankfurter.dev). Opens the currency converter.';
           el.hidden = false;
         })
         .catch(function () {});

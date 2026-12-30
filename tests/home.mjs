@@ -219,8 +219,27 @@ await t('the footer shows FX for the yen, dollar, pound and New Zealand dollar',
   const { page, ctx, errs } = await open('/');
   await page.waitForSelector('#fx:not([hidden])');
   const fx = await page.textContent('#fx');
+  const href = await page.getAttribute('#fx', 'href');
   await ctx.close();
-  return (fx === 'USD/JPY 156.20 · GBP/JPY 195.25 · NZD/JPY 89.26 · GBP/USD 1.2500 · NZD/USD 0.5714' && errs.length === 0) || `fx=${fx} errors=${errs}`;
+  return (fx === 'USD/JPY 156.20 · GBP/JPY 195.25 · NZD/JPY 89.26 · GBP/USD 1.2500 · NZD/USD 0.5714' && href === 'https://xe.joelmharvey.com' && errs.length === 0) || `fx=${fx} href=${href} errors=${errs}`;
+});
+
+await t('the picture turns to night as the sun goes down in Tokyo', async () => {
+  const out = {};
+  for (const sky of ['day', 'night']) {
+    const { page, ctx, errs } = await open('/?sky=' + sky);
+    await page.waitForTimeout(300);
+    out[sky] = await page.evaluate(() => { const n = document.querySelector('.skyline-night'); return { op: getComputedStyle(n).opacity === '0' ? 0 : Number(n.style.opacity), src: n.getAttribute('src'), night: document.querySelector('.opening').classList.contains('night'), loaded: n.complete && n.naturalWidth } });
+    out[sky].errs = errs.length;
+    await ctx.close();
+  }
+  // Tokyo: about 31 degrees up at noon on 30 December, below the horizon by 16:40.
+  const { page, ctx } = await open('/');
+  const alt = await page.evaluate(() => [window.sunAltitude(new Date('2026-12-30T03:00:00Z'), 35.6762, 139.6503), window.sunAltitude(new Date('2026-12-30T07:45:00Z'), 35.6762, 139.6503)]);
+  await ctx.close();
+  const ok = out.day.op === 0 && out.day.src === null && !out.day.night && out.night.op === 1 && out.night.src === '/research/assets/tokyo-night.webp' && out.night.night && out.night.loaded === 1536
+    && out.day.errs === 0 && out.night.errs === 0 && alt[0] > 29 && alt[0] < 33 && alt[1] < 0 && alt[1] > -3;
+  return ok || JSON.stringify({ out, alt });
 });
 
 const WX = (code, isDay, rain) => ({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'application/json',

@@ -41,6 +41,7 @@ async function open(path, { live, state, unlocked, news, mine } = {}) {
   await page.route('**/news.joelmharvey.com/api/public', (r) => news
     ? r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(news) })
     : r.fulfill({ status: 503, body: '' }));
+  await page.route('**/api.frankfurter.dev/**', (r) => r.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'application/json', body: JSON.stringify({ amount: 1, base: 'USD', date: '2026-12-29', rates: { GBP: 0.8, JPY: 156.2, NZD: 1.75 } }) }));
   await page.route('**/today.json', (r) => r.fulfill({status:200,headers:{'Access-Control-Allow-Origin':'*'},contentType:'application/json',body:JSON.stringify({day:new Date(Date.now()+32400000).toISOString().slice(0,10),title:'Dictionary <i>text</i>',body:'An open door.'})}));
   await page.route('**/showcase.json', (r) => live
     ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(live) })
@@ -148,6 +149,63 @@ await t('the zen quote leads, with a short source line in place of the editor\'s
   await ctx.close();
   return (quote === 'A dream, an illusion, a flower in the air. Why strain to catch it?' && source === '— Sengcan, Xinxin Ming' && errs.length === 0)
     || `quote=${quote} source=${source} errors=${errs}`;
+});
+
+await t('the kanji box rolls back and forth through the daily kanji, and back to today', async () => {
+  const days = JSON.parse(readFileSync(new URL('../japanese/kanji-days.json', import.meta.url), 'utf8')).days;
+  const n = days.length;
+  const today = Math.floor((Date.now() + 32400000) / 86400000) - Math.floor(Date.UTC(2027, 0, 1) / 86400000);
+  const at = (off) => days[(((today + off) % n) + n) % n];
+  const live = { apps: [], today: { date: '2027-01-01', kanji: at(0) } };
+  const { page, ctx, errs } = await open('/', { live });
+  const char = () => page.textContent('#t-kanji-char');
+  const first = await char();
+  await page.click('#t-kanji-next');
+  await page.waitForFunction((k) => document.getElementById('t-kanji-char').textContent === k, at(1).kanji);
+  const when = await page.textContent('#t-kanji-when');
+  const todayShown = await page.isVisible('#t-kanji-today');
+  await page.click('#t-kanji-prev'); await page.click('#t-kanji-prev');
+  const back = await char();
+  await page.click('#t-kanji-today');
+  const again = await char();
+  const label = await page.textContent('#t-kanji-when');
+  await ctx.close();
+  return (first === at(0).kanji && /^Kanji for \d+ \w+$/.test(when) && todayShown && back === at(-1).kanji
+    && again === at(0).kanji && label === 'Kanji of the day' && errs.length === 0)
+    || `first=${first} when=${when} todayBtn=${todayShown} back=${back} again=${again} label=${label} errors=${errs}`;
+});
+
+await t('the side quest box rolls through AirGap\'s newest quests, with only airgap.life links', async () => {
+  const q = (slug, title) => ({ title, text: 'Try ' + title, url: `https://www.airgap.life/side-quests/${slug}?utm_source=joelmharvey.com` });
+  const live = { apps: [], today: { date: '2027-01-01', airgap: q('rubik', 'Rubik'), quests: [q('bread', 'Bread'), q('rubik', 'Rubik'), { title: 'Trap', url: 'https://evil.example/side-quests/x' }, q('knit', 'Knit')] } };
+  const { page, ctx, errs } = await open('/', { live });
+  const title = () => page.textContent('#t-airgap-title');
+  const first = await title();
+  await page.click('#t-airgap-next'); const second = await title(); const pos = await page.textContent('#t-airgap-pos');
+  await page.click('#t-airgap-next'); const third = await title();
+  await page.click('#t-airgap-next'); const wrapped = await title();
+  await page.click('#t-airgap-prev'); const back = await title();
+  const href = await page.getAttribute('#t-airgap-link', 'href');
+  await ctx.close();
+  return (first === 'Rubik' && second === 'Bread' && pos === '· 2 of 3' && third === 'Knit' && wrapped === 'Rubik' && back === 'Knit'
+    && href.startsWith('https://www.airgap.life/side-quests/knit') && errs.length === 0)
+    || `first=${first} second=${second} pos=${pos} third=${third} wrapped=${wrapped} back=${back} href=${href} errors=${errs}`;
+});
+
+await t('a single side quest shows no buttons', async () => {
+  const live = { apps: [], today: { date: '2027-01-01', airgap: { title: 'Solo', url: 'https://www.airgap.life/side-quests/solo' } } };
+  const { page, ctx } = await open('/', { live });
+  const hidden = await page.isHidden('#t-airgap-nav');
+  await ctx.close();
+  return hidden || 'buttons showed for one quest';
+});
+
+await t('the footer shows FX for the yen, dollar, pound and New Zealand dollar', async () => {
+  const { page, ctx, errs } = await open('/');
+  await page.waitForSelector('#fx:not([hidden])');
+  const fx = await page.textContent('#fx');
+  await ctx.close();
+  return (fx === 'USD/JPY 156.20 · GBP/JPY 195.25 · NZD/JPY 89.26 · GBP/USD 1.2500 · NZD/USD 0.5714' && errs.length === 0) || `fx=${fx} errors=${errs}`;
 });
 
 await t('the blog button goes to the blog', async () => {

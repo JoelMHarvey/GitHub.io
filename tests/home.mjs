@@ -150,6 +150,30 @@ await t('the zen quote leads, with a short source line in place of the editor\'s
     || `quote=${quote} source=${source} errors=${errs}`;
 });
 
+await t('the kanji box rolls back and forth through the daily kanji, and back to today', async () => {
+  const days = JSON.parse(readFileSync(new URL('../japanese/kanji-days.json', import.meta.url), 'utf8')).days;
+  const n = days.length;
+  const today = Math.floor((Date.now() + 32400000) / 86400000) - Math.floor(Date.UTC(2027, 0, 1) / 86400000);
+  const at = (off) => days[(((today + off) % n) + n) % n];
+  const live = { apps: [], today: { date: '2027-01-01', kanji: at(0) } };
+  const { page, ctx, errs } = await open('/', { live });
+  const char = () => page.textContent('#t-kanji-char');
+  const first = await char();
+  await page.click('#t-kanji-next');
+  await page.waitForFunction((k) => document.getElementById('t-kanji-char').textContent === k, at(1).kanji);
+  const when = await page.textContent('#t-kanji-when');
+  const todayShown = await page.isVisible('#t-kanji-today');
+  await page.click('#t-kanji-prev'); await page.click('#t-kanji-prev');
+  const back = await char();
+  await page.click('#t-kanji-today');
+  const again = await char();
+  const label = await page.textContent('#t-kanji-when');
+  await ctx.close();
+  return (first === at(0).kanji && /^Kanji for \d+ \w+$/.test(when) && todayShown && back === at(-1).kanji
+    && again === at(0).kanji && label === 'Kanji of the day' && errs.length === 0)
+    || `first=${first} when=${when} todayBtn=${todayShown} back=${back} again=${again} label=${label} errors=${errs}`;
+});
+
 await t('the blog button goes to the blog', async () => {
   const { page } = await open('/');
   return (await page.getAttribute('a.btn:has-text("Blog")', 'href')) === 'https://blog.joelmharvey.com' || 'no blog button';

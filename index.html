@@ -75,7 +75,13 @@
           <a class="tmore" id="t-zen-link" href="#" rel="noopener" hidden>Another reading</a>
         </div>
         <div class="tbox kanji" id="t-kanji" hidden>
-          <div class="tlabel">Kanji of the day <span id="t-kanji-level"></span></div>
+          <div class="tlabel"><span id="t-kanji-when">Kanji of the day</span> <span id="t-kanji-level"></span>
+            <span class="knav">
+              <button type="button" id="t-kanji-today" hidden>Today</button>
+              <button type="button" id="t-kanji-prev" aria-label="Previous kanji">‹</button>
+              <button type="button" id="t-kanji-next" aria-label="Next kanji">›</button>
+            </span>
+          </div>
           <div class="krow">
             <span class="kchar" id="t-kanji-char" lang="ja"></span>
             <div><b id="t-kanji-reading" lang="ja"></b><p class="ttext" id="t-kanji-meaning"></p></div>
@@ -293,6 +299,52 @@
       if (!window.fetch) return;
     // Today's zen, kanji and side quest, from the same live list. Text only,
     // and a link only when it is https on the expected site.
+    // The kanji box: today's from the live list, and ‹ › to roll through the rest
+    // in the service's own order (japanese/kanji-days.json, one a day from
+    // 1 January 2027 in Tokyo; .github/registry/kanji_days.py writes it).
+    var kanjiOffset = 0, kanjiDays = null;
+    function showKanji(k, offset) {
+      var $ = function (id) { return document.getElementById(id); };
+      kanjiOffset = offset;
+      $('t-kanji-char').textContent = k.kanji;
+      $('t-kanji-reading').textContent = k.reading || '';
+      $('t-kanji-meaning').textContent = k.meaning || '';
+      $('t-kanji-level').textContent = k.level ? '· JLPT ' + k.level : '';
+      $('t-kanji-ex').textContent = (k.examples || []).map(function (e) {
+        return e.word + '（' + e.reading + '）' + e.meaning;
+      }).join(' · ');
+      var when = 'Kanji of the day';
+      if (offset) {
+        var d = new Date(Date.now() + 32400000 + offset * 86400000);
+        when = 'Kanji for ' + d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+      }
+      $('t-kanji-when').textContent = when;
+      $('t-kanji-today').hidden = !offset;
+    }
+    function rollKanji(step) {
+      var go = function () {
+        var n = kanjiDays.length;
+        var today = Math.floor((Date.now() + 32400000) / 86400000) - Math.floor(Date.UTC(2027, 0, 1) / 86400000);
+        var off = step === 0 ? 0 : kanjiOffset + step;
+        showKanji(kanjiDays[(((today + off) % n) + n) % n], off);
+      };
+      if (kanjiDays) return go();
+      fetch('/japanese/kanji-days.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (j && j.days && j.days.length) { kanjiDays = j.days; go(); }
+      }).catch(function () {});
+    }
+    document.getElementById('t-kanji-prev').addEventListener('click', function () { rollKanji(-1); });
+    document.getElementById('t-kanji-next').addEventListener('click', function () { rollKanji(1); });
+    document.getElementById('t-kanji-today').addEventListener('click', function () { rollKanji(0); });
+    (function () {   // a swipe on a phone rolls too
+      var box = document.getElementById('t-kanji'), x0 = null;
+      box.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+      box.addEventListener('touchend', function (e) {
+        if (x0 === null) return;
+        var dx = e.changedTouches[0].clientX - x0; x0 = null;
+        if (Math.abs(dx) > 40) rollKanji(dx < 0 ? 1 : -1);
+      }, { passive: true });
+    })();
     function showToday(t) {
       var $ = function (id) { return document.getElementById(id); };
       var safe = function (u, host) {
@@ -301,13 +353,7 @@
       };
       var any = !$('t-zen').hidden;
       if (t.kanji && t.kanji.kanji) {
-        $('t-kanji-char').textContent = t.kanji.kanji;
-        $('t-kanji-reading').textContent = t.kanji.reading || '';
-        $('t-kanji-meaning').textContent = t.kanji.meaning || '';
-        $('t-kanji-level').textContent = t.kanji.level ? '· JLPT ' + t.kanji.level : '';
-        $('t-kanji-ex').textContent = (t.kanji.examples || []).map(function (e) {
-          return e.word + '（' + e.reading + '）' + e.meaning;
-        }).join(' · ');
+        showKanji(t.kanji, 0);
         $('t-kanji').hidden = false; any = true;
       }
       var au = t.airgap && safe(t.airgap.url, 'airgap.life');

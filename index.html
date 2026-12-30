@@ -97,6 +97,47 @@
     .news-meta { font-size: 0.78rem; color: var(--dim); white-space: nowrap; }
     .news-meta a { color: var(--dim); }
     @media (prefers-reduced-motion: reduce) { .news-cursor { animation: none; } }
+    /* Today: zen, kanji and AirGap's side quest, under the buttons. */
+    .today { margin-top: 1.2rem; display: grid; gap: 0.5rem; }
+    .today[hidden], .tbox[hidden], .tmore[hidden] { display: none; }
+    .tbox { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem 0.75rem; }
+    .tlabel { font-size: 0.72rem; font-weight: 600; color: var(--dim); margin-bottom: 0.15rem; }
+    .tlabel a { color: var(--dim); }
+    .tbox b { font-size: 0.9rem; font-weight: 600; }
+    .ttext {
+      display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
+      color: var(--mut); font-size: 0.8rem; line-height: 1.4; margin-top: 0.1rem;
+    }
+    .tmore, .ttitle { font-size: 0.8rem; text-decoration: none; }
+    .ttitle b { color: var(--ink); }
+    .ttitle:hover b, .tmore:hover { color: var(--accent); }
+    .krow { display: flex; gap: 0.7rem; align-items: center; }
+    .kchar { font-size: 2.3rem; line-height: 1; font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; color: var(--ink); }
+    .kex { font-size: 0.78rem; color: var(--mut); margin-top: 0.3rem; }
+    #t-kanji-level { font-weight: 400; }
+    /* Phones: a tidy single column. The headline strip keeps two lines of
+       room so the page does not jump as a headline types out. */
+    @media (max-width: 600px) {
+      .news { padding: 0.6rem 1rem; gap: 0.2rem 0.5rem; }
+      .news a.news-line { flex-basis: 100%; order: 3; font-size: 0.8rem; min-height: 2.6em; line-height: 1.3; }
+      .news-meta { margin-left: auto; font-size: 0.72rem; }
+      .wrap { padding: 1.4rem 1rem 2rem; gap: 1.6rem; }
+      h1 { font-size: 2.1rem; }
+      .role { font-size: 0.98rem; }
+      .about { font-size: 0.93rem; }
+      .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem; }
+      .btn { justify-content: center; padding: 0.65rem 0.5rem; font-size: 0.92rem; }
+      .today { grid-template-columns: minmax(0, 1fr); }
+      .small { margin-top: 1.1rem; }
+      h2 { font-size: 1.15rem; }
+      .links { grid-template-columns: minmax(0, 1fr); gap: 0.45rem; }
+      .links > a { padding: 0.7rem 0.8rem; align-items: center; }
+      .links span { -webkit-line-clamp: 1; line-clamp: 1; }
+      .links > a:hover { transform: none; }
+    }
+    @media (max-width: 860px) and (min-width: 601px) {
+      .links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
   </style>
 </head>
 <body>
@@ -120,8 +161,33 @@
       <div class="actions">
         <a class="btn primary" href="/cv/">Résumé</a>
         <a class="btn" id="linkedin" href="https://www.linkedin.com/in/joelmarstonharvey/" rel="me noopener">LinkedIn</a>
+        <a class="btn" href="https://blog.joelmharvey.com">Blog</a>
         <a class="btn" href="https://github.com/JoelMHarvey" rel="me noopener">GitHub</a>
       </div>
+
+      <!-- Today: filled from the live list's "today" part (the showcase service
+           in JoelMHarvey/projects). A box whose part is missing stays hidden. -->
+      <section class="today" id="today" hidden aria-label="Today">
+        <div class="tbox" id="t-zen" hidden>
+          <div class="tlabel">Zen of the day</div>
+          <b id="t-zen-title"></b>
+          <p class="ttext" id="t-zen-text"></p>
+          <a class="tmore" id="t-zen-link" href="#" rel="noopener" hidden>Read on Substack</a>
+        </div>
+        <div class="tbox kanji" id="t-kanji" hidden>
+          <div class="tlabel">Kanji of the day <span id="t-kanji-level"></span></div>
+          <div class="krow">
+            <span class="kchar" id="t-kanji-char" lang="ja"></span>
+            <div><b id="t-kanji-reading" lang="ja"></b><p class="ttext" id="t-kanji-meaning"></p></div>
+          </div>
+          <p class="kex" id="t-kanji-ex" lang="ja"></p>
+        </div>
+        <div class="tbox" id="t-airgap" hidden>
+          <div class="tlabel">Today's side quest from <a href="https://www.airgap.life">AirGap</a></div>
+          <a class="ttitle" id="t-airgap-link" href="#" rel="noopener"><b id="t-airgap-title"></b></a>
+          <p class="ttext" id="t-airgap-text"></p>
+        </div>
+      </section>
       <footer class="small">
         <a href="mailto:joelharvey@me.com">joelharvey@me.com</a>
         <a href="/lostphone/">Found my phone?</a>
@@ -235,9 +301,46 @@
     // replaces it. If it does not answer, the baked list stays.
     (function () {
       if (!window.fetch) return;
+    // Today's zen, kanji and side quest, from the same live list. Text only,
+    // and a link only when it is https on the expected site.
+    function showToday(t) {
+      var $ = function (id) { return document.getElementById(id); };
+      var safe = function (u, host) {
+        try { var x = new URL(u); return x.protocol === 'https:' && (x.hostname === host || x.hostname.endsWith('.' + host)) ? x.href : null; }
+        catch (e) { return null; }
+      };
+      var any = false;
+      if (t.zen && t.zen.title) {
+        $('t-zen-title').textContent = t.zen.title;
+        $('t-zen-text').textContent = t.zen.text || '';
+        var zu = safe(t.zen.url, 'substack.com');
+        if (zu) { $('t-zen-link').href = zu; $('t-zen-link').hidden = false; }
+        $('t-zen').hidden = false; any = true;
+      }
+      if (t.kanji && t.kanji.kanji) {
+        $('t-kanji-char').textContent = t.kanji.kanji;
+        $('t-kanji-reading').textContent = t.kanji.reading || '';
+        $('t-kanji-meaning').textContent = t.kanji.meaning || '';
+        $('t-kanji-level').textContent = t.kanji.level ? '· JLPT ' + t.kanji.level : '';
+        $('t-kanji-ex').textContent = (t.kanji.examples || []).map(function (e) {
+          return e.word + '（' + e.reading + '）' + e.meaning;
+        }).join(' · ');
+        $('t-kanji').hidden = false; any = true;
+      }
+      var au = t.airgap && safe(t.airgap.url, 'airgap.life');
+      if (au && t.airgap.title) {
+        $('t-airgap-link').href = au;
+        $('t-airgap-title').textContent = t.airgap.title;
+        $('t-airgap-text').textContent = t.airgap.text || '';
+        $('t-airgap').hidden = false; any = true;
+      }
+      $('today').hidden = !any;
+    }
+
       fetch('/showcase.json', { cache: 'no-store' }).then(function (r) {
         return r.ok ? r.json() : null;
       }).then(function (live) {
+        if (live && live.today) showToday(live.today);
         if (!live || !Array.isArray(live.apps)) return;
         var sections = {};
         document.querySelectorAll('.links[data-section]').forEach(function (div) {
@@ -279,7 +382,9 @@
       var box = document.getElementById('news'), link = document.getElementById('news-link');
       var text = document.getElementById('news-text'), time = document.getElementById('news-time');
       var credit = document.getElementById('news-credit');
-      var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // Typed out even when the phone asks for reduced motion (iPhones in Low
+      // Power Mode or with Reduce Motion on): new letters are not movement, and
+      // only the blinking cursor is stilled then, in the CSS.
       var hm = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit' });
       var items = [], at = 0, timer = null;
       function show() {
@@ -291,7 +396,6 @@
         link.setAttribute('aria-label', it.t);
         credit.textContent = it.credit || 'BBC News';
         time.textContent = hm.format(it.at) + ' JST';
-        if (still) { text.textContent = it.t; timer = setTimeout(show, 9000); return; }
         var chars = Array.from(it.t), k = 0, step = Math.max(15, Math.min(45, 2800 / chars.length));
         (function type() {
           text.textContent = chars.slice(0, ++k).join('');

@@ -592,48 +592,68 @@
     })();
   </script>
   <script>
-    // Latest headline at the very top. For Joel, signed in to the
-    // single login, it comes from news.joelmharvey.com/api/mine: every outlet,
-    // which is personal use. For everyone else that answer is a sign-in
-    // redirect, and the bar uses /api/public instead, which carries only
-    // outlets whose terms allow their headlines on another site (today the
-    // BBC), each credited and linked to its own story. Only the
-    // newest one shows, with how long ago it came out. It is typed out a letter
-    // at a time only when it is new to this browser, so a reload does not replay
-    // it; a newer one arriving while the page is open is typed in its place.
-    // If the feed does not answer, the line stays hidden.
+    // Latest headlines at the very top. For Joel, signed in to the single
+    // login, they come from news.joelmharvey.com/api/mine: every outlet, which
+    // is personal use. For everyone else that answer is a sign-in redirect, and
+    // the bar uses /api/public instead, which carries only outlets whose terms
+    // allow their headlines on another site (today the BBC), each credited and
+    // linked to its own story.
+    // The five newest take turns, newest first, each with how long ago it came
+    // out. A headline new to this browser is typed out a letter at a time;
+    // one already seen fades in, so a reload does not replay the typing. When
+    // a newer one arrives it joins at the front, is shown straight away, and
+    // the oldest of the five drops off. If the feed does not answer, the line
+    // stays hidden.
     (function () {
       if (!window.fetch) return;
       var box = document.getElementById('news'), link = document.getElementById('news-link');
       var text = document.getElementById('news-text'), time = document.getElementById('news-time');
       var credit = document.getElementById('news-credit');
       // Typed out even when the phone asks for reduced motion (iPhones in Low
-      // Power Mode or with Reduce Motion on): new letters are not movement, and
-      // only the blinking cursor is stilled then, in the CSS.
+      // Power Mode or with Reduce Motion on): new letters are not movement.
+      // The fade is skipped then, and the CSS stills the blinking cursor.
+      var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
       var hm = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit' });
-      var KEY = 'jmh_news_seen', shown = null, timer = null;
-      function seen() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
-      function remember(id) { try { localStorage.setItem(KEY, id); } catch (e) {} }
+      var KEEP = 5, HOLD = 8000, KEY = 'jmh_news_seen_ids';
+      var five = [], at = 0, shown = null, timer = null;
+      function seenIds() {
+        try { var v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+      }
+      function remember(id) {
+        var ids = seenIds().filter(function (x) { return x !== id; });
+        ids.unshift(id);
+        try { localStorage.setItem(KEY, JSON.stringify(ids.slice(0, 40))); } catch (e) {}
+      }
       function age() {
         if (!shown) return;
         var m = Math.max(0, Math.round((Date.now() - shown.at) / 60000));
         var a = m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.floor(m / 60) + ' hr ' + (m % 60) + ' min ago';
-        time.textContent = hm.format(shown.at) + ' JST · ' + a;
+        var n = five.length > 1 ? ' · ' + (five.indexOf(shown) + 1) + ' of ' + five.length : '';
+        time.textContent = hm.format(shown.at) + ' JST · ' + a + n;
       }
-      function show(it) {
+      function next() { if (five.length) show((at + 1) % five.length); }
+      function show(i) {
         clearTimeout(timer);
-        shown = it;
+        at = i; shown = five[i];
+        var it = shown;
         box.hidden = false;
         link.href = it.url;
         link.setAttribute('aria-label', it.t);
         credit.textContent = it.credit || 'BBC News';
         credit.href = /^BBC/.test(it.credit || 'BBC') ? 'https://www.bbc.co.uk/news' : it.url;
         age();
-        if (seen() === it.id) { text.textContent = it.t; return; }
+        if (seenIds().indexOf(it.id) >= 0) {
+          text.textContent = it.t;
+          if (!still && text.animate) text.animate([{ opacity: 0, transform: 'translateY(-3px)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'ease-out' });
+          timer = setTimeout(next, HOLD);
+          return;
+        }
         var chars = Array.from(it.t), k = 0, step = Math.max(15, Math.min(45, 2800 / chars.length));
         (function type() {
           text.textContent = chars.slice(0, ++k).join('');
-          if (k < chars.length) timer = setTimeout(type, step); else remember(it.id);
+          if (k < chars.length) { timer = setTimeout(type, step); return; }
+          remember(it.id);
+          timer = setTimeout(next, HOLD);
         })();
       }
       var API = 'https://news.joelmharvey.com/api/', mine = true;
@@ -641,11 +661,11 @@
         return fetch(API + path, signedIn ? { cache: 'no-store', credentials: 'include', redirect: 'manual' } : { cache: 'no-store' })
           .then(function (r) { return r.ok ? r.json() : null; });
       }
-      function pick(d) {
-        if (!d || !Array.isArray(d.items)) return null;
+      function newest(d) {
+        if (!d || !Array.isArray(d.items)) return [];
         return d.items.filter(function (i) {
           return i && typeof i.t === 'string' && typeof i.id === 'string' && /^https:\/\//.test(i.url || '') && i.at > 0;
-        }).sort(function (a, b) { return b.at - a.at; })[0] || null;
+        }).sort(function (a, b) { return b.at - a.at; }).slice(0, KEEP);
       }
       function load() {
         // Signed out, the first try gets the sign-in redirect; after that this
@@ -655,8 +675,15 @@
           mine = false;
           return get('public', false);
         }).then(function (d) {
-          var newest = pick(d);
-          if (newest && (!shown || newest.id !== shown.id)) show(newest);
+          var fresh = newest(d);
+          if (!fresh.length) return;
+          var known = {};
+          five.forEach(function (x) { known[x.id] = x; });
+          var arrived = !five.length || !known[fresh[0].id];
+          // Keep the objects already in the turn, so the one on screen stays put.
+          five = fresh.map(function (x) { return known[x.id] || x; });
+          if (arrived) show(0);
+          else { at = Math.max(0, five.indexOf(shown)); age(); }
         }).catch(function () {});
       }
       load();

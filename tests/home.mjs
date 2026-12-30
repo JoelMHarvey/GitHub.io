@@ -135,6 +135,29 @@ await t('the blog button goes to the blog', async () => {
   return (await page.getAttribute('a.btn:has-text("Blog")', 'href')) === 'https://blog.joelmharvey.com' || 'no blog button';
 });
 
+await t('the latest blog post shows under today, with only a joelmharvey.com link', async () => {
+  const good = { apps: [], today: { date: '2027-01-01', blog: { title: 'A <b>long</b> title about things I am reading this week', url: 'https://blog.joelmharvey.com/reading-list', date: '2026-12-30' } } };
+  const { page, errs, ctx } = await open('/', { live: good });
+  const title = await page.textContent('#t-blog-title');
+  const href = await page.getAttribute('#t-blog-link', 'href');
+  const when = await page.textContent('#t-blog-date');
+  await ctx.close();
+  const bad = { apps: [], today: { date: '2027-01-01', blog: { title: 'Trap', url: 'https://evil.example/joelmharvey.com', date: 'x' } } };
+  const second = await open('/', { live: bad });
+  const hidden = await second.page.isHidden('#t-blog');
+  await second.ctx.close();
+  return (title === 'A <b>long</b> title about things I am reading this week' && href === 'https://blog.joelmharvey.com/reading-list'
+    && when === '· 30 Dec' && hidden && errs.length === 0)
+    || `title=${title} href=${href} when=${when} badHidden=${hidden} errors=${errs}`;
+});
+
+await t('the lost-phone link goes to found.joelmharvey.com', async () => {
+  const { page, ctx } = await open('/');
+  const href = await page.getAttribute('footer a:has-text("Found my phone?")', 'href');
+  await ctx.close();
+  return href === 'https://found.joelmharvey.com' || `href=${href}`;
+});
+
 await t('the Memoji sits beside the name and loads', async () => {
   const { page } = await open('/');
   const ok = await page.evaluate(() => {

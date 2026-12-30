@@ -100,7 +100,7 @@
     .news-meta { font-size: 0.78rem; color: var(--dim); white-space: nowrap; }
     .news-meta a { color: var(--dim); }
     @media (prefers-reduced-motion: reduce) { .news-cursor { animation: none; } }
-    /* Today: zen, kanji and AirGap's side quest, under the buttons. */
+    /* Today: zen, kanji, AirGap's side quest and the latest blog post, under the buttons. */
     .today { margin-top: 1.2rem; display: grid; gap: 0.5rem; }
     .today[hidden], .tbox[hidden], .tmore[hidden] { display: none; }
     .tbox { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem 0.75rem; }
@@ -116,6 +116,7 @@
     .ttitle b { color: var(--ink); }
     .ttitle:hover b, .tmore:hover { color: var(--accent); }
     .krow { display: flex; gap: 0.7rem; align-items: center; }
+    #t-blog .ttitle b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .kchar { font-size: 2.3rem; line-height: 1; font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; color: var(--ink); }
     .kex { font-size: 0.78rem; color: var(--mut); margin-top: 0.3rem; }
     #t-kanji-level { font-weight: 400; }
@@ -196,10 +197,14 @@
           <a class="ttitle" id="t-airgap-link" href="#" rel="noopener"><b id="t-airgap-title"></b></a>
           <p class="ttext" id="t-airgap-text"></p>
         </div>
+        <div class="tbox" id="t-blog" hidden>
+          <div class="tlabel">Latest from the <a href="https://blog.joelmharvey.com">blog</a> <span id="t-blog-date"></span></div>
+          <a class="ttitle" id="t-blog-link" href="#"><b id="t-blog-title"></b></a>
+        </div>
       </section>
       <footer class="small">
         <a href="mailto:joelharvey@me.com">joelharvey@me.com</a>
-        <a href="/lostphone/">Found my phone?</a>
+        <a href="https://found.joelmharvey.com">Found my phone?</a>
         <a href="/me/" rel="nofollow">Sign in</a>
       </footer>
     </header>
@@ -340,6 +345,14 @@
         $('t-airgap-title').textContent = t.airgap.title;
         $('t-airgap-text').textContent = t.airgap.text || '';
         $('t-airgap').hidden = false; any = true;
+      }
+      var bu = t.blog && safe(t.blog.url, 'joelmharvey.com');
+      if (bu && t.blog.title) {
+        $('t-blog-link').href = bu;
+        $('t-blog-title').textContent = t.blog.title;
+        var d = /^\d{4}-\d{2}-\d{2}$/.test(t.blog.date || '') ? new Date(t.blog.date + 'T00:00:00Z') : null;
+        $('t-blog-date').textContent = d ? '· ' + d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '';
+        $('t-blog').hidden = false; any = true;
       }
       $('today').hidden = !any;
     }

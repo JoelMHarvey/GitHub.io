@@ -210,3 +210,11 @@ h1 {font-size:clamp(3.8rem,5.85vw,5.5rem);line-height:1;margin:0 0 .075em -.03em
 .wx-range {font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .wx-credit {font-size:.58rem;color:var(--muted);text-decoration:none;margin-top:.05rem;white-space:nowrap}
 .wx-credit:hover {text-decoration:underline}
+
+/* Night: the night picture fades in over the day one as the sun sets in Tokyo. */
+.skyline-night {opacity:0;transition:opacity 50s linear}
+.opening.night .wx {color:#f4efe3;text-shadow:0 0 6px #0d1830,0 0 14px #0d1830}
+.opening.night .wx-label {color:#ffb497}
+.opening.night .wx-range,.opening.night .wx-credit {color:#c9d1dc}
+a#fx {color:var(--muted);text-decoration:none}
+a#fx:hover {color:var(--ink);text-decoration:underline}

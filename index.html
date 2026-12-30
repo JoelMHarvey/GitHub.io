@@ -267,11 +267,11 @@
         storm: '<path d="M6.5 14h11a3.6 3.6 0 0 0 .4-7.2 5 5 0 0 0-9.6 1.3A3 3 0 0 0 6.5 14z"/><path d="M12.5 14.5l-2 3.5h3l-2 3.5"/>'
       };
       // The card goes in the open sky to the right of Tokyo Tower. That sky is a
-      // fixed patch of the picture (x 1160–1520, y 20–335 of its 1536 × 1024), so
+      // fixed patch of the picture (x 1160–1520, y 20–345 of its 1536 × 1024), so
       // work out where the patch lands at this window size, as the browser
       // crops the picture to cover its box. Where it is too narrow for the card
       // (phones), the weather is one line beside the clock instead.
-      var ready = false, SKY = { x0: 1160, x1: 1520, y0: 20, y1: 335 };
+      var ready = false, SKY = { x0: 1160, x1: 1520, y0: 20, y1: 345 };
       function pos(v, free) {
         v = String(v || '50%');
         if (/%$/.test(v)) return free * parseFloat(v) / 100;

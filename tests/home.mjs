@@ -114,6 +114,24 @@ await t('the blog button goes to the blog', async () => {
   return (await page.getAttribute('a.btn:has-text("Blog")', 'href')) === 'https://blog.joelmharvey.com' || 'no blog button';
 });
 
+await t('with reduced motion asked for, as on an iPhone in Low Power Mode, the headline still types out', async () => {
+  const ctx = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage();
+  const full = 'A headline long enough to watch it being typed out letter by letter';
+  await page.route('**/watch.robinofloxley.com/**', (r) => r.fulfill({ status: 503, body: '' }));
+  await page.route('**/showcase.json', (r) => r.fulfill({ status: 404, body: '' }));
+  await page.route('**/news.joelmharvey.com/**', (r) => r.fulfill({ status: 200, contentType: 'application/json',
+    headers: { 'Access-Control-Allow-Origin': '*' },
+    body: JSON.stringify({ items: [{ id: 'a', t: full, s: 'bbc', url: 'https://www.bbc.co.uk/news/a', at: Date.now(), credit: 'BBC News' }] }) }));
+  await page.goto(BASE + '/');
+  await page.waitForFunction(() => document.getElementById('news-text').textContent.length > 0);
+  const partway = await page.textContent('#news-text');
+  await page.waitForFunction((f) => document.getElementById('news-text').textContent === f, full, { timeout: 8000 });
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  await ctx.close();
+  return (partway.length < full.length && wide) || `partway=${partway.length} of ${full.length} fitsPhone=${wide}`;
+});
+
 await t('with no live list, the front page shows public.txt and nothing else', async () => {
   const { page } = await open('/');
   const got = (await shown(page)).sort();

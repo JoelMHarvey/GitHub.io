@@ -115,6 +115,29 @@
     .kchar { font-size: 2.3rem; line-height: 1; font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; color: var(--ink); }
     .kex { font-size: 0.78rem; color: var(--mut); margin-top: 0.3rem; }
     #t-kanji-level { font-weight: 400; }
+    /* Phones: a tidy single column. The headline strip keeps two lines of
+       room so the page does not jump as a headline types out. */
+    @media (max-width: 600px) {
+      .news { padding: 0.6rem 1rem; gap: 0.2rem 0.5rem; }
+      .news a.news-line { flex-basis: 100%; order: 3; font-size: 0.8rem; min-height: 2.6em; line-height: 1.3; }
+      .news-meta { margin-left: auto; font-size: 0.72rem; }
+      .wrap { padding: 1.4rem 1rem 2rem; gap: 1.6rem; }
+      h1 { font-size: 2.1rem; }
+      .role { font-size: 0.98rem; }
+      .about { font-size: 0.93rem; }
+      .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem; }
+      .btn { justify-content: center; padding: 0.65rem 0.5rem; font-size: 0.92rem; }
+      .today { grid-template-columns: minmax(0, 1fr); }
+      .small { margin-top: 1.1rem; }
+      h2 { font-size: 1.15rem; }
+      .links { grid-template-columns: minmax(0, 1fr); gap: 0.45rem; }
+      .links > a { padding: 0.7rem 0.8rem; align-items: center; }
+      .links span { -webkit-line-clamp: 1; line-clamp: 1; }
+      .links > a:hover { transform: none; }
+    }
+    @media (max-width: 860px) and (min-width: 601px) {
+      .links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
   </style>
 </head>
 <body>
@@ -359,7 +382,9 @@
       var box = document.getElementById('news'), link = document.getElementById('news-link');
       var text = document.getElementById('news-text'), time = document.getElementById('news-time');
       var credit = document.getElementById('news-credit');
-      var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // Typed out even when the phone asks for reduced motion (iPhones in Low
+      // Power Mode or with Reduce Motion on): new letters are not movement, and
+      // only the blinking cursor is stilled then, in the CSS.
       var hm = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit' });
       var items = [], at = 0, timer = null;
       function show() {
@@ -371,7 +396,6 @@
         link.setAttribute('aria-label', it.t);
         credit.textContent = it.credit || 'BBC News';
         time.textContent = hm.format(it.at) + ' JST';
-        if (still) { text.textContent = it.t; timer = setTimeout(show, 9000); return; }
         var chars = Array.from(it.t), k = 0, step = Math.max(15, Math.min(45, 2800 / chars.length));
         (function type() {
           text.textContent = chars.slice(0, ++k).join('');

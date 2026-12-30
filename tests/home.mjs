@@ -86,8 +86,9 @@ await t('headlines are typed out as text, credited, and only https links are use
   const href = await page.getAttribute('#news-link', 'href');
   const credit = await page.textContent('#news-credit');
   const bold = await page.$('#news-text b');
-  const top = await page.$eval('.newsbar', (b) => b.getBoundingClientRect().top);
-  return href === 'https://www.bbc.co.uk/news/a' && credit === 'BBC News' && !bold && top === 0 && errs.length === 0
+  const atTop = await page.$eval('.newsbar', b => b.getBoundingClientRect().top === 0
+    && b.getBoundingClientRect().bottom <= document.querySelector('.mast').getBoundingClientRect().top);
+  return href === 'https://www.bbc.co.uk/news/a' && credit === 'BBC News' && !bold && atTop && errs.length === 0
     || `href=${href} credit=${credit} bold=${!!bold} errors=${errs}`;
 });
 
@@ -177,16 +178,70 @@ await t('the lost-phone link goes to found.joelmharvey.com', async () => {
   return href === 'https://found.joelmharvey.com' || `href=${href}`;
 });
 
-await t('the Memoji sits beside the name and loads', async () => {
-  const { page } = await open('/');
-  const ok = await page.evaluate(() => {
-    const img = document.querySelector('.name img.avatar');
-    const h1 = document.querySelector('.name h1');
-    if (!img || !h1) return 'missing';
-    const a = img.getBoundingClientRect(), b = h1.getBoundingClientRect();
-    return img.complete && img.naturalWidth === 192 && a.right <= b.left && Math.abs((a.top + a.bottom) - (b.top + b.bottom)) < 40 ? true : `w=${img.naturalWidth} a=${a.right},${a.top} b=${b.left},${b.top}`;
-  });
-  return ok === true || ok;
+await t('the portfolio introduction, artwork and featured work fit phone and desktop', async () => {
+  const { page, ctx, errs } = await open('/');
+  for (const width of [320, 390, 820, 1440]) {
+    await page.setViewportSize({width, height: 844});
+    const ok = await page.evaluate(() => {
+      const img = document.querySelector('.skyline');
+      return img.complete && img.naturalWidth > 0 && document.documentElement.scrollWidth <= innerWidth
+        && document.querySelector('h1').textContent.includes('Joel Harvey')
+        && document.querySelector('.primary').pathname === '/cv/'
+        && document.querySelector('.mast .avatar').naturalWidth === 192
+        && document.querySelector('.mast .avatar').getBoundingClientRect().width >= 40
+        && (!matchMedia('(min-width: 1100px)').matches || ['#featured-title','#research-title','#daily-title']
+          .every(sel => document.querySelector(sel).getBoundingClientRect().bottom < innerHeight));
+    });
+    if (!ok) return 'portfolio layout failed at ' + width;
+  }
+  await ctx.close();
+  return !errs.length || errs.join(', ');
+});
+
+await t('the selection follows public switches, including switching every project off', async () => {
+  for (const apps of [[], [{slug: 'morse', name: 'Morse map', section: 'tools', url: 'https://morse.joelmharvey.com'}]]) {
+    const { page, ctx } = await open('/', { live: {apps} });
+    const shown = await page.locator('[data-feature]:visible').count();
+    const target = await page.getAttribute('#work .more', 'href');
+    const count = await page.textContent('#count');
+    await ctx.close();
+    if (shown !== apps.length || target !== '#projects' || Number(count) !== apps.length + 2) return 'wrong featured links';
+  }
+  return true;
+});
+
+await t('the three home views share the same header and support browser history', async () => {
+  const { page, ctx, errs } = await open('/');
+  for (const key of ['projects', 'experience', 'work']) {
+    await page.click('.mast a[href="#' + key + '"]');
+    if (!await page.isVisible('#' + key) || await page.locator('.panels > :visible').count() !== 1
+      || await page.getAttribute('.mast a[aria-current]', 'href') !== '#' + key) return key;
+  }
+  await page.goBack();
+  await page.waitForSelector('#experience:visible', {timeout: 2500});
+  await page.goto(BASE + '/#projects');
+  await page.reload();
+  const direct = await page.isVisible('#projects') && await page.isVisible('.mast .avatar');
+  await ctx.close();
+  return direct && !errs.length || 'view or history failed ' + errs;
+});
+
+await t('each study links to readable supporting material on mobile', async () => {
+  const { page, ctx, errs } = await open('/research/');
+  await page.setViewportSize({width: 375, height: 812});
+  for (const slug of ['the-anatomy-of-suffering', 'when-dentistry-becomes-commerce', 'clinical-contact']) {
+    await page.locator('#' + slug + ' a').click();
+    const docs = await page.locator('.resources a').evaluateAll(links =>
+      links.filter(a => a.origin === location.origin).map(a => a.href));
+    if (!docs.length || !await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)) return slug;
+    for (const url of docs) {
+      const res = await ctx.request.get(url);
+      if (!res.ok() || !(await res.body()).length) return url;
+    }
+    await page.goto(BASE + '/research/');
+  }
+  await ctx.close();
+  return !errs.length || errs.join(', ');
 });
 
 await t('with reduced motion asked for, as on an iPhone in Low Power Mode, the headline still types out', async () => {
@@ -223,9 +278,11 @@ await t('the live list replaces it, words as text', async () => {
   const { page, errs } = await open('/', { live });
   const got = await shown(page);
   const name = await page.textContent('a[data-app="morse"] b');
+  const shortcut = await page.locator('#extra a[href="https://together.joelmharvey.com/"]').isVisible();
+  await page.click('.mast a[href="#projects"]');
   const shinShown = await page.isVisible('a[data-app="together"]');
   const rel = await page.getAttribute('a[data-app="together"]', 'rel');
-  return (JSON.stringify(got) === '["morse","together"]' && name === 'Morse <b>map</b>' && shinShown && rel === 'nofollow' && errs.length === 0)
+  return (JSON.stringify(got) === '["morse","together"]' && name === 'Morse <b>map</b>' && shortcut && shinShown && rel === 'nofollow' && errs.length === 0)
     || `got ${got} name=${name} shin=${shinShown} rel=${rel} errors=${errs}`;
 });
 
@@ -279,7 +336,7 @@ await t('the résumé page loads, with no draft note left', async () => {
 await t('the research link is visible with a live or fallback showcase', async () => {
   for (const live of [undefined, { apps: [] }]) {
     const { page, ctx } = await open('/', { live });
-    const link = page.locator('.links[data-section="research"] a[href="/research/"]');
+    const link = page.locator('#work a[href="/research/"]');
     if (!(await link.isVisible())) { await ctx.close(); return 'research link hidden'; }
     await link.click();
     if (!(await page.getByRole('heading', { name: 'Research', exact: true }).isVisible())) {

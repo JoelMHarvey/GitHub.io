@@ -6,10 +6,10 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-paper.png">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Joel Harvey: production support, incident management and site reliability leader in investment banking technology.">
-  <meta name="theme-color" content="#f6f8fb">
+  <meta name="theme-color" content="#faf8f3">
   <style>
     * { box-sizing: border-box; margin: 0; }
-    :root { --bg: #f6f8fb; --card: #fff; --ink: #14233a; --mut: #4c5d73; --dim: #7a8aa0; --line: #dfe5ee; --accent: #1f5fd1; --warm: #e8a33b; }
+    :root { --bg: #faf8f3; --card: #fff; --ink: #14233a; --mut: #4c5d73; --dim: #495969; --line: #dfe5ee; --accent: #96331e; --warm: #dc482c; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", sans-serif;
       background: var(--bg); color: var(--ink); line-height: 1.55;
@@ -33,14 +33,30 @@
     .job-head b { font-weight: 600; }
     .when { color: var(--dim); font-size: 0.9rem; white-space: nowrap; }
     .where { color: var(--mut); font-size: 0.92rem; }
-    .job p { margin-top: 0.25rem; font-size: 0.95rem; }
+    .job p { margin-top: 0.25rem; font-size: 1rem; }
     .job ul { margin-top: 0.3rem; }
     ul { padding-left: 1.1rem; }
-    li { margin: 0.2rem 0; font-size: 0.95rem; }
+    li { margin: 0.2rem 0; font-size: 1rem; }
     .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem; }
     @media (max-width: 580px) { .cols { grid-template-columns: 1fr; } }
 
+    main {max-width:900px;background:transparent;border:0;padding:0}
+    .back {display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;border-bottom:1px solid #d6d6ce;padding-bottom:1.3rem}
+    .back a {color:var(--ink)}
+    button {margin-left:auto;padding:.6rem .9rem;font:inherit;background:var(--ink);color:white;border-radius:5px;border:none;cursor:pointer}
+    .profile {margin-top:.65rem;overflow-wrap:anywhere}
+    h1 {font:normal clamp(3rem,7vw,4.9rem)/1.15 Georgia,serif;letter-spacing:-.045em}
+    .role {font:italic 1.4rem Georgia,serif;color:var(--ink)}
+    h2 {color:var(--accent)}
+    .job {margin-bottom:1.5rem}
+    @media(max-width:500px) {button {margin-left:0}}
     @media print {
+      @page {margin:16mm}
+      html {font-size:10pt}
+      h1 {font-size:28pt}
+      h2,.job-head {break-after:avoid}
+      .job {margin-bottom:.9rem}
+      .job-head {flex-wrap:wrap}
       body { background: #fff; padding: 0; }
       main { border: 0; padding: 0; max-width: none; }
       .back { display: none; }
@@ -51,11 +67,13 @@
 </head>
 <body>
   <main>
-    <a class="back" href="/">← joelmharvey.com</a>
+    <nav class="back"><a href="/">Home</a><a href="/#work">Work</a><a href="/research/">Research</a>
+      <button onclick="window.print()">Print or save as PDF</button></nav>
 
 
     <h1>Joel Harvey<span class="dot">.</span></h1>
     <p class="role">Technology leader · Tokyo</p>
+    <p class="profile"><a href="mailto:joelharvey@me.com">joelharvey@me.com</a> · <a href="https://www.linkedin.com/in/joelmarstonharvey/">LinkedIn</a> · <a href="https://github.com/JoelMHarvey">GitHub</a></p>
     <p class="summary">Production support, incident management and site reliability leader with more
       than twenty-five years in investment banking technology across London, Hong Kong, Singapore
       and Tokyo. I build teams that keep trading platforms running, bring monitoring and tooling

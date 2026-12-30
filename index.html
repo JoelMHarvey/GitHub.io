@@ -292,7 +292,8 @@
           var y0 = Math.max(r.top + 4, r.top + oy + SKY.y0 * k * s), y1 = Math.min(r.bottom, r.top + oy + SKY.y1 * k * s);
           card.hidden = false;                          // measure it where it would go
           card.style.left = (x0 - o.left) + 'px'; card.style.top = (y0 - o.top) + 'px'; card.style.width = (x1 - x0) + 'px';
-          fits = x1 - x0 >= card.scrollWidth && card.scrollWidth > 0 && y1 - y0 >= card.offsetHeight;
+          // Nothing spills sideways, and the card is no taller than the patch of sky.
+          fits = x1 - x0 > 0 && card.clientWidth > 0 && card.scrollWidth <= card.clientWidth + 1 && card.offsetHeight <= y1 - y0 + 1;
           card.dataset.room = Math.round(x1 - x0) + 'x' + Math.round(y1 - y0) + ' for ' + card.scrollWidth + 'x' + card.offsetHeight;
         }
         card.hidden = !fits;

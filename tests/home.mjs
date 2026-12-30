@@ -234,7 +234,7 @@ async function weatherAt(width, height) {
       clearOfTower: c.left >= towerRight, over: c.width ? document.elementFromPoint(c.left + c.width / 2, c.top + 8)?.closest('#wx') !== null : false,
       temp: document.getElementById('wx-temp').textContent, desc: document.getElementById('wx-desc').textContent,
       range: document.getElementById('wx-range').textContent, rain: document.getElementById('wx-rain').textContent,
-      credit: document.querySelector('.wx-credit').getAttribute('href'), styled: getComputedStyle(card).position };
+      credit: document.querySelector('.wx-credit').getAttribute('href'), styled: getComputedStyle(card).position, room: card.dataset.room, box: [Math.round(r.width), Math.round(r.height)] };
   });
   await ctx.close();
   return { ...out, errs };

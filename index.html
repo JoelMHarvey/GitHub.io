@@ -267,11 +267,11 @@
         storm: '<path d="M6.5 14h11a3.6 3.6 0 0 0 .4-7.2 5 5 0 0 0-9.6 1.3A3 3 0 0 0 6.5 14z"/><path d="M12.5 14.5l-2 3.5h3l-2 3.5"/>'
       };
       // The card goes in the open sky to the right of Tokyo Tower. That sky is a
-      // fixed patch of the picture (x 1160–1520, y 70–330 of its 1536 × 1024), so
+      // fixed patch of the picture (x 1160–1520, y 20–335 of its 1536 × 1024), so
       // work out where the patch lands at this window size, as the browser
       // crops the picture to cover its box. Where it is too narrow for the card
       // (phones), the weather is one line beside the clock instead.
-      var ready = false, SKY = { x0: 1160, x1: 1520, y0: 70, y1: 330 };
+      var ready = false, SKY = { x0: 1160, x1: 1520, y0: 20, y1: 335 };
       function pos(v, free) {
         v = String(v || '50%');
         if (/%$/.test(v)) return free * parseFloat(v) / 100;
@@ -289,10 +289,11 @@
           var ox = pos(op[0], r.width - img.naturalWidth * s), oy = pos(op[1], r.height - img.naturalHeight * s);
           var k = img.naturalWidth / 1536;
           var x0 = Math.max(r.left, r.left + ox + SKY.x0 * k * s), x1 = Math.min(r.right - 6, r.left + ox + SKY.x1 * k * s);
-          var y0 = Math.max(r.top + 6, r.top + oy + SKY.y0 * k * s), y1 = Math.min(r.bottom, r.top + oy + SKY.y1 * k * s);
+          var y0 = Math.max(r.top + 4, r.top + oy + SKY.y0 * k * s), y1 = Math.min(r.bottom, r.top + oy + SKY.y1 * k * s);
           card.hidden = false;                          // measure it where it would go
           card.style.left = (x0 - o.left) + 'px'; card.style.top = (y0 - o.top) + 'px'; card.style.width = (x1 - x0) + 'px';
           fits = x1 - x0 >= card.scrollWidth && card.scrollWidth > 0 && y1 - y0 >= card.offsetHeight;
+          card.dataset.room = Math.round(x1 - x0) + 'x' + Math.round(y1 - y0) + ' for ' + card.scrollWidth + 'x' + card.offsetHeight;
         }
         card.hidden = !fits;
         mini.hidden = fits;
@@ -310,7 +311,7 @@
             if (!w || !num(c.temperature_2m)) return;
             var icon = w[2] === 'sun' && c.is_day === 0 ? 'moon' : w[2];
             var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-            svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('width', '30'); svg.setAttribute('height', '30');
+            svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('width', '26'); svg.setAttribute('height', '26');
             svg.setAttribute('fill', 'none'); svg.setAttribute('stroke', 'currentColor'); svg.setAttribute('stroke-width', '1.5');
             svg.setAttribute('stroke-linecap', 'round'); svg.setAttribute('stroke-linejoin', 'round');
             svg.innerHTML = P[icon];   // our own drawings above, never the answer's text

@@ -107,6 +107,7 @@
     .tlabel { font-size: 0.72rem; font-weight: 600; color: var(--dim); margin-bottom: 0.15rem; }
     .tlabel a { color: var(--dim); }
     .tbox b { font-size: 0.9rem; font-weight: 600; }
+    #t-zen-text { display: block; overflow: visible; }
     .ttext {
       display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
       color: var(--mut); font-size: 0.8rem; line-height: 1.4; margin-top: 0.1rem;
@@ -180,7 +181,7 @@
           <div class="tlabel">Zen of the day</div>
           <b id="t-zen-title"></b>
           <p class="ttext" id="t-zen-text"></p>
-          <a class="tmore" id="t-zen-link" href="#" rel="noopener" hidden>Read on Substack</a>
+          <a class="tmore" id="t-zen-link" href="#" rel="noopener" hidden>Another reading</a>
         </div>
         <div class="tbox kanji" id="t-kanji" hidden>
           <div class="tlabel">Kanji of the day <span id="t-kanji-level"></span></div>
@@ -322,14 +323,7 @@
         try { var x = new URL(u); return x.protocol === 'https:' && (x.hostname === host || x.hostname.endsWith('.' + host)) ? x.href : null; }
         catch (e) { return null; }
       };
-      var any = false;
-      if (t.zen && t.zen.title) {
-        $('t-zen-title').textContent = t.zen.title;
-        $('t-zen-text').textContent = t.zen.text || '';
-        var zu = safe(t.zen.url, 'substack.com');
-        if (zu) { $('t-zen-link').href = zu; $('t-zen-link').hidden = false; }
-        $('t-zen').hidden = false; any = true;
-      }
+      var any = !$('t-zen').hidden;
       if (t.kanji && t.kanji.kanji) {
         $('t-kanji-char').textContent = t.kanji.kanji;
         $('t-kanji-reading').textContent = t.kanji.reading || '';
@@ -349,6 +343,29 @@
       }
       $('today').hidden = !any;
     }
+
+      // Only the public dictionary supplies Zen. Never insert RSS or HTML.
+      var readings = [["Dhammapada · tr. Bhikkhu Sujato · 5","For never is hatred laid to rest by hate, it’s laid to rest by love: this is an ancient teaching."],["Dhammapada · tr. Bhikkhu Sujato · 25","By hard work and diligence, by restraint and by self-control, a smart person would build an island that the floods cannot overflow."],["Dhammapada · tr. Bhikkhu Sujato · 33","The mind quivers and quakes, hard to guard, hard to curb. The discerning straighten it out, like a fletcher an arrow."],["Dhammapada · tr. Bhikkhu Sujato · 35","Hard to hold back, flighty, alighting where it will; it’s good to tame the mind; a tamed mind leads to bliss."],["Dhammapada · tr. Bhikkhu Sujato · 50","Don’t find fault with others, with what they’ve done or left undone. You should only watch yourself, what you’ve done or left undone."],["Dhammapada · tr. Bhikkhu Sujato · 53","Just as one would create many garlands from a heap of flowers, when a person has come to be born, they should do many skillful things."],["Dhammapada · tr. Bhikkhu Sujato · 63","The fool who thinks they’re a fool is wise at least to that extent. But the true fool is said to be one who imagines that they are wise."],["Dhammapada · tr. Bhikkhu Sujato · 76","Regard one who sees your faults as a guide to a hidden treasure. Stay close to one so intelligent and astute who curbs you when you need it. Sticking close to such an impartial person, things get better, not worse."],["Dhammapada · tr. Bhikkhu Sujato · 80","While irrigators guide water, fletchers bend arrows straight, and carpenters bend timber straight, the astute tame themselves."],["Dhammapada · tr. Bhikkhu Sujato · 81","As the wind cannot stir a solid mass of rock, so too blame and praise do not affect the wise."],["Dhammapada · tr. Bhikkhu Sujato · 82","Like a deep lake, clear and unclouded, so clear are the astute when they hear the teachings."],["Dhammapada · tr. Bhikkhu Sujato · 100","Better than a thousand meaningless sayings is a single meaningful saying, hearing which brings you peace."],["Dhammapada · tr. Bhikkhu Sujato · 118","If you do something good, do it again and again, set your heart on it, for piling up goodness is joyful."],["Dhammapada · tr. Bhikkhu Sujato · 122","Think not lightly of goodness, that it won’t come back to you. The pot is filled with water falling drop by drop; the attentive one is filled with goodness piled up bit by bit."],["Dhammapada · tr. Bhikkhu Sujato · 183","Not to do any evil; to embrace the good; to purify one’s mind: this is the instruction of the Buddhas."],["Dhammapada · tr. Bhikkhu Sujato · 204","Health is the ultimate blessing; contentment, the ultimate wealth; trust is the ultimate family; extinguishment, the ultimate happiness."],["Dhammapada · tr. Bhikkhu Sujato · 223","Defeat anger with kindness, villainy with virtue, stinginess with giving, and lies with truth."],["Dhammapada · tr. Bhikkhu Sujato · 239","A smart person would purge their own stains gradually, bit by bit, moment by moment, like a smith smelting silver."],["Dhammapada · tr. Bhikkhu Sujato · 252","It’s easy to see the faults of others, hard to see one’s own. For the faults of others are tossed high like hay, while one’s own are hidden, as a cheat hides a bad hand."],["Matsuo Bashō · haiku","Such stillness. The cry of cicadas seeps into stone."],["Matsuo Bashō · haiku","Summer grasses, all that remains of the warriors’ dreams."],["Matsuo Bashō · haiku","Gathering the rains of early summer, the Mogami runs fast."],["Matsuo Bashō · haiku","A rough sea. Over Sado the Milky Way lies stretched out."],["Matsuo Bashō · haiku","Autumn deepens. I wonder what the person next door does."],["Matsuo Bashō · haiku","A crow has settled on a bare branch. Autumn evening."],["Matsuo Bashō · haiku","Coming up the mountain path, something draws me close. A violet."],["Matsuo Bashō · haiku","The harvest moon. Round and round the pond, all night."],["Matsuo Bashō · haiku","This path, nobody taking it. Evening in autumn."],["Matsuo Bashō · haiku","The scent of plum. All at once the sun comes up on the mountain path."],["Yosa Buson · haiku","A field of yellow rape flowers. The moon in the east, the sun in the west."],["Yosa Buson · haiku","The spring sea, all day long lifting and settling, lifting and settling."],["Yosa Buson · haiku","Summer rain. Facing the great river, two houses."],["Yosa Buson · haiku","Coolness. The voice of the bell leaves the bell."],["Kobayashi Issa · haiku","Skinny frog, don’t give up. Issa is here with you."],["Kobayashi Issa · haiku","A world of dew, yes, a world of dew. And yet."],["Kobayashi Issa · haiku","Snail, take your time climbing Mount Fuji."],["Kobayashi Issa · haiku","Baby sparrows, out of the way, out of the way. Here comes a horse."],["Kobayashi Issa · haiku","The snow melts and the village fills with children."],["Kobayashi Issa · haiku","Come and play with me, little sparrow without parents."],["Fukuda Chiyo-ni · haiku","Morning glories have taken the well bucket. I borrow water next door."],["Masaoka Shiki · haiku","I bite into a persimmon. The bell sounds at Hōryūji."],["Masaoka Shiki · haiku","Cockscombs. There must be fourteen or fifteen of them."],["Taneda Santōka · haiku","I push deeper in. Deeper still. Green mountains."],["Taneda Santōka · haiku","A perfectly straight road. How lonely."],["Taneda Santōka · haiku","That figure walking away, disappearing into the passing shower."],["Ozaki Hōsai · haiku","Even when I cough, alone."],["Ozaki Hōsai · haiku","No container. I receive it in both hands."],["Ryōkan · haiku","Showing one side, showing the other, the maple leaf falls."]];
+      function zenDay() { return new Date(Date.now()+32400000).toISOString().slice(0,10); }
+      function renderZen(title, body, connected) {
+        var el = function(id) { return document.getElementById(id); };
+        el('t-zen-title').textContent = title;
+        el('t-zen-text').textContent = body;
+        el('t-zen-link').href = 'https://zen.joelmharvey.com/';
+        el('t-zen-link').hidden = !connected;
+        el('t-zen').hidden = el('today').hidden = false;
+      }
+      function loadZen() {
+        var day = zenDay(), local = readings[Math.floor(Date.parse(day)/86400000)%readings.length];
+        renderZen(local[0], local[1], false);
+        fetch('https://zen.joelmharvey.com/today.json', { cache:'no-store', credentials:'omit' })
+          .then(function(r){return r.ok ? r.json() : null;})
+          .then(function(v){if(v && v.day===zenDay() && v.title && v.body) renderZen(v.title,v.body,true);})
+          .catch(function(){});
+      }
+      loadZen();
+      var zenDate = zenDay();
+      setInterval(function(){if(zenDate!==zenDay()){zenDate=zenDay();loadZen();}},60000);
 
       fetch('/showcase.json', { cache: 'no-store' }).then(function (r) {
         return r.ok ? r.json() : null;

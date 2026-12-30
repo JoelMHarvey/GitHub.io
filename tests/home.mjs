@@ -134,6 +134,18 @@ await t('the blog button goes to the blog', async () => {
   return (await page.getAttribute('a.btn:has-text("Blog")', 'href')) === 'https://blog.joelmharvey.com' || 'no blog button';
 });
 
+await t('the Memoji sits beside the name and loads', async () => {
+  const { page } = await open('/');
+  const ok = await page.evaluate(() => {
+    const img = document.querySelector('.name img.avatar');
+    const h1 = document.querySelector('.name h1');
+    if (!img || !h1) return 'missing';
+    const a = img.getBoundingClientRect(), b = h1.getBoundingClientRect();
+    return img.complete && img.naturalWidth === 192 && a.right <= b.left && Math.abs((a.top + a.bottom) - (b.top + b.bottom)) < 40 ? true : `w=${img.naturalWidth} a=${a.right},${a.top} b=${b.left},${b.top}`;
+  });
+  return ok === true || ok;
+});
+
 await t('with reduced motion asked for, as on an iPhone in Low Power Mode, the headline still types out', async () => {
   const ctx = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 390, height: 844 } });
   const page = await ctx.newPage();

@@ -90,7 +90,7 @@
           </div>
           <b id="t-zen-title"></b>
           <p class="ttext" id="t-zen-text"></p>
-          <a class="tmore" id="t-zen-link" href="#" rel="noopener" hidden>Another reading</a>
+          <a class="tmore" id="t-zen-link" href="https://zen.joelmharvey.com/" rel="noopener">More at zen.joelmharvey.com</a>
         </div>
         <div class="tbox kanji" id="t-kanji" hidden>
           <div class="tlabel"><span id="t-kanji-when">Kanji of the day</span> <span id="t-kanji-level"></span>
@@ -695,7 +695,7 @@
         el('t-zen-title').textContent = body;
         el('t-zen-text').textContent = src ? '— ' + src : '';
         el('t-zen-link').href = 'https://zen.joelmharvey.com/';
-        el('t-zen-link').hidden = !connected;
+        el('t-zen-link').hidden = false;
         el('t-zen').hidden = el('today').hidden = false;
       }
       // ‹ › roll from today's reading through the rest of the dictionary, in its

@@ -147,9 +147,13 @@ await t('today shows zen, kanji and side quest as text, with only safe links', a
   const ex = await page.textContent('#t-kanji-ex');
   const airgap = await page.isHidden('#t-airgap');
   const source = await page.textContent('#t-zen-text');
-  return (zen === 'An open door.' && source === '— Dictionary <i>text</i>' && zenLink === 'https://zen.joelmharvey.com/' && kanji === '青'
+  const zenShown = await page.isVisible('#t-zen-link');
+  // The link to zen.joelmharvey.com shows on every reading, including the rolled-back ones.
+  await page.click('#t-zen-next');
+  const zenShownNext = await page.isVisible('#t-zen-link');
+  return (zen === 'An open door.' && source === '— Dictionary <i>text</i>' && zenLink === 'https://zen.joelmharvey.com/' && zenShown && zenShownNext && kanji === '青'
     && ex === '青年（せいねん）youth' && airgap && errs.length === 0)
-    || `zen=${zen} source=${source} link=${zenLink} kanji=${kanji} ex=${ex} airgapHidden=${airgap} errors=${errs}`;
+    || `zen=${zen} source=${source} link=${zenLink} shown=${zenShown}/${zenShownNext} kanji=${kanji} ex=${ex} airgapHidden=${airgap} errors=${errs}`;
 });
 
 await t('the zen quote leads, with a short source line in place of the editor\'s notes', async () => {

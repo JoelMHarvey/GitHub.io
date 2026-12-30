@@ -190,6 +190,22 @@ await t('the research project is readable and all disclosures work on mobile', a
   return result || 'research title, references, layout or console check failed';
 });
 
+await t('the second research article and its references are accessible', async () => {
+  const { page, ctx, errs } = await open('/research/when-treatment-becomes-risk/');
+  await page.getByRole('link', { name: 'Learning from the People We Could Not Save' }).click();
+  const title = await page.getByRole('heading', { name: 'Learning from the People We Could Not Save' }).isVisible();
+  await page.getByText('References', { exact: true }).click();
+  const refs = await page.locator('details[open] a').count();
+  await ctx.close();
+  return title && refs === 3 && errs.length === 0 || 'article, references or console check failed';
+});
+await t('the signed-in home links to the separate research workspace', async () => {
+  const { page, ctx } = await open('/me/', { unlocked: true });
+  const visible = await page.getByRole('link', { name: /Research workspace/ }).isVisible();
+  const href = await page.getByRole('link', { name: /Research workspace/ }).getAttribute('href');
+  await ctx.close();
+  return visible && href === '/me/research/' || 'private research link missing';
+});
 await browser.close();
 if (fails.length) { console.error('FAIL\n' + fails.join('\n')); process.exit(1); }
 console.log('home: all passed');

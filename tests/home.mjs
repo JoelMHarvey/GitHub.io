@@ -210,6 +210,17 @@ await t('the selection follows public switches, including switching every projec
   return true;
 });
 
+await t('the pale blue full stop is a keyboard-accessible initiative link', async () => {
+  const { page, ctx } = await open('/');
+  const dot = page.locator('h1 a.peace-dot');
+  const ok = await dot.evaluate(a => a.textContent === '.' && a.hasAttribute('aria-label')
+    && getComputedStyle(a).color === 'rgb(121, 199, 246)' && a.getAttribute('href') === '/writing/blue-full-stop/');
+  await dot.focus();
+  const focused = await dot.evaluate(a => document.activeElement === a);
+  await ctx.close();
+  return ok && focused || 'missing or incorrect initiative link';
+});
+
 await t('the three home views share the same header and support browser history', async () => {
   const { page, ctx, errs } = await open('/');
   for (const key of ['projects', 'experience', 'work']) {

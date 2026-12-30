@@ -34,7 +34,13 @@ a:focus-visible {outline:3px solid #c34d2c;outline-offset:3px}
 .opening {position:relative;isolation:isolate;overflow:hidden;border-block:1px solid var(--line)}
 .skyline {position:absolute;z-index:-1;right:0;top:0;width:min(51%,650px);height:100%;object-fit:cover;object-position:center 14%;filter:brightness(1.075) saturate(.88);mask-image:linear-gradient(to right,transparent,#000 30%);-webkit-mask-image:linear-gradient(to right,transparent,#000 30%)}
 .intro {width:48%;padding:clamp(1.4rem,2.2vw,2.1rem) 0 clamp(1.55rem,2.35vw,2.3rem)}
-h1 span,h2 span {color:var(--red)}
+h2 span {color:var(--red)}
+/* Keep the punctuation at the baseline and give it a forgiving tap target. */
+.peace-dot,.peace-dot:hover {color:#79c7f6;text-decoration:none;position:relative}
+.peace-dot::after {content:"";position:absolute;bottom:0;left:-.1em;width:max(32px,.5em);height:max(32px,.5em);border-radius:50%}
+.peace-dot:focus-visible {outline:0}
+.peace-dot:focus-visible::after {outline:2px solid #28628a;outline-offset:2px}
+.peace-dot:hover {color:#49a9e1}
 h1,h2,.features h3,.papers a,.jobs h3 {font:normal clamp(1.8rem,2.4vw,2.25rem)/1.1 var(--serif);letter-spacing:-.035em}
 h1 {font-size:clamp(3.8rem,5.85vw,5.5rem);line-height:1;margin:0 0 .075em -.03em;letter-spacing:-.046em}
 .role {font:italic clamp(1.32rem,1.85vw,1.65rem)/1.3 var(--serif);letter-spacing:-.018em}

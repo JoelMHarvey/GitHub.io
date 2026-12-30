@@ -21,7 +21,7 @@ const t = async (name, fn) => {
   catch (e) { fails.push(`${name}: threw ${e.message}`); }
 };
 
-async function open(path, { live, state, unlocked } = {}) {
+async function open(path, { live, state, unlocked, news } = {}) {
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
   const errs = [];
@@ -34,6 +34,9 @@ async function open(path, { live, state, unlocked } = {}) {
     });
   }
   await page.route('**/watch.robinofloxley.com/**', (r) => r.fulfill({ status: 503, body: '' }));
+  await page.route('**/news.joelmharvey.com/**', (r) => news
+    ? r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(news) })
+    : r.fulfill({ status: 503, body: '' }));
   await page.route('**/showcase.json', (r) => live
     ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(live) })
     : r.fulfill({ status: 404, body: '' }));
@@ -59,6 +62,28 @@ await t('the front page asks for no password', async () => {
   const gate = await page.$('#jmh-gate');
   const visible = await page.isVisible('h1');
   return !gate && visible && errs.length === 0 || `gate=${!!gate} visible=${visible} errors=${errs}`;
+});
+
+await t('with no headline feed, the headline strip stays hidden', async () => {
+  const { page, errs } = await open('/');
+  const bar = await page.$eval('.newsbar', (b) => getComputedStyle(b).display);
+  return (await page.isHidden('#news')) && bar === 'none' && errs.length === 0 || `bar=${bar} errors=${errs}`;
+});
+
+await t('headlines are typed out as text, credited, and only https links are used', async () => {
+  const now = Date.now();
+  const news = { items: [
+    { id: 'a', t: 'Harbour <b>reopens</b>', s: 'bbc', url: 'https://www.bbc.co.uk/news/a', at: now, credit: 'BBC News' },
+    { id: 'b', t: 'Bad link', s: 'bbc', url: 'javascript:alert(1)', at: now - 1000, credit: 'BBC News' }
+  ] };
+  const { page, errs } = await open('/', { news });
+  await page.waitForFunction(() => document.getElementById('news-text').textContent === 'Harbour <b>reopens</b>', null, { timeout: 5000 });
+  const href = await page.getAttribute('#news-link', 'href');
+  const credit = await page.textContent('#news-credit');
+  const bold = await page.$('#news-text b');
+  const top = await page.$eval('.newsbar', (b) => b.getBoundingClientRect().top);
+  return href === 'https://www.bbc.co.uk/news/a' && credit === 'BBC News' && !bold && top === 0 && errs.length === 0
+    || `href=${href} credit=${credit} bold=${!!bold} errors=${errs}`;
 });
 
 await t('with no live list, the front page shows public.txt and nothing else', async () => {

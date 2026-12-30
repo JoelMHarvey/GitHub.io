@@ -21,7 +21,7 @@ const t = async (name, fn) => {
   catch (e) { fails.push(`${name}: threw ${e.message}`); }
 };
 
-async function open(path, { live, state, unlocked, news } = {}) {
+async function open(path, { live, state, unlocked, news, mine } = {}) {
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
   const errs = [];
@@ -34,7 +34,11 @@ async function open(path, { live, state, unlocked, news } = {}) {
     });
   }
   await page.route('**/watch.robinofloxley.com/**', (r) => r.fulfill({ status: 503, body: '' }));
-  await page.route('**/news.joelmharvey.com/**', (r) => news
+  // Signed out, /api/mine answers with the sign-in redirect; signed in, with every outlet.
+  await page.route('**/news.joelmharvey.com/api/mine', (r) => mine
+    ? r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': BASE, 'Access-Control-Allow-Credentials': 'true' }, body: JSON.stringify(mine) })
+    : r.fulfill({ status: 302, headers: { Location: 'https://auth.joelmharvey.com/' }, body: '' }));
+  await page.route('**/news.joelmharvey.com/api/public', (r) => news
     ? r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(news) })
     : r.fulfill({ status: 503, body: '' }));
   await page.route('**/today.json', (r) => r.fulfill({status:200,headers:{'Access-Control-Allow-Origin':'*'},contentType:'application/json',body:JSON.stringify({day:new Date(Date.now()+32400000).toISOString().slice(0,10),title:'Dictionary <i>text</i>',body:'An open door.'})}));
@@ -176,7 +180,8 @@ await t('with reduced motion asked for, as on an iPhone in Low Power Mode, the h
   const full = 'A headline long enough to watch it being typed out letter by letter';
   await page.route('**/watch.robinofloxley.com/**', (r) => r.fulfill({ status: 503, body: '' }));
   await page.route('**/showcase.json', (r) => r.fulfill({ status: 404, body: '' }));
-  await page.route('**/news.joelmharvey.com/**', (r) => r.fulfill({ status: 200, contentType: 'application/json',
+  await page.route('**/news.joelmharvey.com/api/mine', (r) => r.fulfill({ status: 302, headers: { Location: 'https://auth.joelmharvey.com/' }, body: '' }));
+  await page.route('**/news.joelmharvey.com/api/public', (r) => r.fulfill({ status: 200, contentType: 'application/json',
     headers: { 'Access-Control-Allow-Origin': '*' },
     body: JSON.stringify({ items: [{ id: 'a', t: full, s: 'bbc', url: 'https://www.bbc.co.uk/news/a', at: Date.now(), credit: 'BBC News' }] }) }));
   await page.goto(BASE + '/');

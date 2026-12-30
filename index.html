@@ -1,219 +1,72 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
   <meta charset="UTF-8">
   <title>Joel Harvey — technology leader, Tokyo</title>
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-paper.png">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Joel Harvey: technology leader in Tokyo, and the small tools he builds in his own time.">
-  <meta name="theme-color" content="#f6f8fb">
-  <style>
-    * { box-sizing: border-box; margin: 0; min-width: 0; }
-    :root {
-      --bg: #f6f8fb; --card: #ffffff; --ink: #14233a; --mut: #4c5d73; --dim: #7a8aa0;
-      --line: #dfe5ee; --accent: #1f5fd1; --accent-soft: #e8f0fd; --warm: #e8a33b;
-    }
-    html { -webkit-text-size-adjust: 100%; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", sans-serif;
-      background: var(--bg); color: var(--ink); line-height: 1.5;
-      min-height: 100vh;
-    }
-    a { color: var(--accent); }
-
-    /* Desktop: the introduction on the left, the apps on the right, all on
-       one screen under the headlines. Narrow screens: one column. */
-    .wrap {
-      max-width: 1240px; margin: 0 auto; padding: clamp(1.2rem, 3vw, 2.4rem) clamp(1rem, 3vw, 2.4rem);
-      display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3.5rem);
-      min-height: calc(100vh - 3rem); align-content: center;
-    }
-    @media (max-width: 860px) { .wrap { grid-template-columns: minmax(0, 1fr); min-height: 0; } }
-
-    .intro { align-self: start; position: sticky; top: 1.5rem; }
-    @media (max-width: 860px) { .intro { position: static; } }
-    h1 { font-size: clamp(2rem, 4vw, 2.6rem); font-weight: 700; letter-spacing: -0.025em; line-height: 1.1; }
-    h1 .dot { color: var(--warm); }
-    .name { display: flex; align-items: center; gap: 0.85rem; }
-    .avatar { width: 64px; height: 64px; flex: none; border-radius: 50%;
-      box-shadow: 0 0 0 3px #fff, 0 1px 6px rgba(20, 30, 50, 0.12); }
-    .role { color: var(--mut); font-size: 1.02rem; margin-top: 0.3rem; font-weight: 500; }
-    .about { margin-top: 0.9rem; font-size: 0.95rem; color: var(--ink); }
-    .about + .about { margin-top: 0.55rem; color: var(--mut); }
-
-    .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.2rem; }
-    .btn {
-      display: inline-flex; align-items: center; padding: 0.5rem 0.9rem; border-radius: 9px;
-      font-weight: 600; font-size: 0.9rem; text-decoration: none;
-      border: 1px solid var(--line); background: var(--card); color: var(--ink);
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-    .btn:hover { border-color: var(--accent); box-shadow: 0 2px 10px rgba(31,95,209,0.12); }
-    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .btn[hidden] { display: none; }
-
-    .small { margin-top: 1.4rem; font-size: 0.8rem; color: var(--dim); display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; }
-    .small a { color: var(--mut); text-decoration: none; }
-    .small a:hover { color: var(--accent); }
-
-    h2 { font-size: 1.05rem; font-weight: 600; }
-    .lead { color: var(--mut); font-size: 0.85rem; margin-top: 0.1rem; }
-
-    /* One group per registry section. A group with no app in it is not shown. */
-    .group { margin-top: 1rem; }
-    .group:not(:has(a)) { display: none; }
-    h3 { font-size: 0.78rem; font-weight: 600; color: var(--dim); margin-bottom: 0.4rem; }
-
-    .links { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.55rem; }
-    .links > a {
-      display: flex; gap: 0.65rem; align-items: flex-start; background: var(--card);
-      border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem 0.75rem;
-      color: var(--ink); text-decoration: none;
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-    .links > a:hover { border-color: var(--accent); box-shadow: 0 3px 12px rgba(20,35,58,0.08); }
-    .ico {
-      font-size: 1rem; line-height: 1; flex: none; width: 1.9rem; height: 1.9rem; border-radius: 8px;
-      background: var(--accent-soft); display: flex; align-items: center; justify-content: center;
-    }
-    .links b { font-weight: 600; font-size: 0.92rem; display: block; }
-    /* Two lines of the registry's words; the rest is behind the link. */
-    .links span {
-      display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
-      color: var(--mut); font-size: 0.8rem; margin-top: 0.1rem; line-height: 1.35;
-    }
-
-    /* Latest headlines (BBC News, from news.joelmharvey.com/api/public), typed
-       out a letter at a time, in a strip across the top of the page. */
-    .news {
-      display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.7rem;
-      max-width: 1240px; margin: 0 auto; padding: 0.7rem clamp(1rem, 3vw, 2.4rem);
-    }
-    .newsbar { background: var(--card); border-bottom: 1px solid var(--line); }
-    .newsbar:has(.news[hidden]) { display: none; }
-    .news[hidden] { display: none; }
-    .news-tag { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #fff; background: #c8102e; border-radius: 4px; padding: 0.1rem 0.4rem; }
-    .news a.news-line { flex: 1 1 18rem; color: var(--ink); text-decoration: none; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.85rem; min-height: 1.4em; }
-    .news a.news-line:hover { color: var(--accent); }
-    .news-cursor { display: inline-block; width: 0.55em; height: 1em; margin-left: 1px; vertical-align: -0.15em; background: #c8102e; animation: newsblink 1s steps(1) infinite; }
-    @keyframes newsblink { 50% { opacity: 0; } }
-    .news-meta { font-size: 0.78rem; color: var(--dim); white-space: nowrap; }
-    .news-meta a { color: var(--dim); }
-    @media (prefers-reduced-motion: reduce) { .news-cursor { animation: none; } }
-    /* Today: zen, kanji, AirGap's side quest and the latest blog post, under the buttons. */
-    .today { margin-top: 1.2rem; display: grid; gap: 0.5rem; }
-    .today[hidden], .tbox[hidden], .tmore[hidden] { display: none; }
-    .tbox { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem 0.75rem; }
-    .tlabel { font-size: 0.72rem; font-weight: 600; color: var(--dim); margin-bottom: 0.15rem; }
-    .tlabel a { color: var(--dim); }
-    .tbox b { font-size: 0.9rem; font-weight: 600; }
-    #t-zen-title { font-weight: 500; line-height: 1.4; }
-    #t-zen-text { display: block; overflow: visible; margin-top: 0.25rem; }
-    .ttext {
-      display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
-      color: var(--mut); font-size: 0.8rem; line-height: 1.4; margin-top: 0.1rem;
-    }
-    .tmore, .ttitle { font-size: 0.8rem; text-decoration: none; }
-    .ttitle b { color: var(--ink); }
-    .ttitle:hover b, .tmore:hover { color: var(--accent); }
-    .krow { display: flex; gap: 0.7rem; align-items: center; }
-    #t-blog .ttitle b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .kchar { font-size: 2.3rem; line-height: 1; font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; color: var(--ink); }
-    .kex { font-size: 0.78rem; color: var(--mut); margin-top: 0.3rem; }
-    #t-kanji-level { font-weight: 400; }
-    /* Phones: a tidy single column. The headline strip keeps two lines of
-       room so the page does not jump as a headline types out. */
-    @media (max-width: 600px) {
-      .news { padding: 0.6rem 1rem; gap: 0.2rem 0.5rem; }
-      .news a.news-line { flex-basis: 100%; order: 3; font-size: 0.8rem; min-height: 2.6em; line-height: 1.3; }
-      .news-meta { margin-left: auto; font-size: 0.72rem; }
-      .wrap { padding: 1.4rem 1rem 2rem; gap: 1.6rem; }
-      h1 { font-size: 2.1rem; }
-      .avatar { width: 52px; height: 52px; }
-      .role { font-size: 0.98rem; }
-      .about { font-size: 0.93rem; }
-      .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem; }
-      .btn { justify-content: center; padding: 0.65rem 0.5rem; font-size: 0.92rem; }
-      .today { grid-template-columns: minmax(0, 1fr); }
-      .small { margin-top: 1.1rem; }
-      h2 { font-size: 1.15rem; }
-      .links { grid-template-columns: minmax(0, 1fr); gap: 0.45rem; }
-      .links > a { padding: 0.7rem 0.8rem; align-items: center; }
-      .links span { -webkit-line-clamp: 1; line-clamp: 1; }
-      .links > a:hover { transform: none; }
-    }
-    @media (max-width: 860px) and (min-width: 601px) {
-      .links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-  </style>
+  <meta name="description" content="Tokyo-based technology leader with 25+ years in trading systems. Explore my work in reliability, independent apps and psychology research.">
+  <meta name="theme-color" content="#faf8f3">
+  <link rel="canonical" href="https://joelmharvey.com/">
+  <meta property="og:title" content="Joel Harvey · Technology leader in Tokyo">
+  <meta property="og:image" content="https://joelmharvey.com/research/assets/tokyo.webp">
+  <meta property="og:description" content="Trading systems, independent software and psychology research.">
+  <link rel="stylesheet" href="/research/assets/portfolio.css">
 </head>
 <body>
-  <div class="newsbar">
-    <div class="news" id="news" hidden aria-label="Latest headlines">
-      <span class="news-tag">Latest</span>
-      <a class="news-line" id="news-link" href="#" rel="noopener"><span id="news-text"></span><span class="news-cursor" aria-hidden="true"></span></a>
-      <span class="news-meta"><span id="news-time"></span> · <a id="news-credit" href="https://www.bbc.co.uk/news" rel="noopener">BBC News</a></span>
-    </div>
-  </div>
-  <main class="wrap">
-    <header class="intro">
-      <div class="name">
-        <img class="avatar" width="64" height="64" alt="Joel's Memoji"
-          src="data:image/webp;base64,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">
-        <h1>Joel Harvey<span class="dot">.</span></h1>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="mast shell">
+    <a class="mark" href="/" aria-label="Joel Harvey home">JH<span>.</span></a>
+    <nav aria-label="Main"><a href="#work">Work</a><a href="#experience">Experience</a><a href="/research/">Research</a><a class="btn" href="https://blog.joelmharvey.com">Blog</a></nav>
+    <a class="contact" href="mailto:joelharvey@me.com"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg> Get in touch</a>
+  </header>
+  <main id="main">
+    <section class="opening" aria-labelledby="name">
+      <div class="shell">
+        <div class="intro">
+          <p class="place"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg> Tokyo, Japan <span id="local"></span></p>
+          <h1 id="name">Joel Harvey<span>.</span></h1>
+          <p class="role">Technology leader, builder &amp; researcher</p>
+          <p class="bio">I lead teams that keep trading systems running across Asia. Outside work, I build tools for learning and study psychology at the Open University.</p>
+          <div class="actions"><a class="primary" href="#work">Explore my work</a><a class="outline" href="/cv/"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M14 2H5v20h14V7z M14 2v6h5 M9 12h6 M9 16h6"/></svg> View résumé</a></div>
+        </div>
       </div>
-      <p class="role">Technology leader in Tokyo</p>
-      <p class="about">For more than twenty-five years I have run production support, incident
-        management and site reliability for trading businesses in London, Hong Kong, Singapore
-        and Tokyo: building teams that keep critical systems running, and recover fast when
-        they don't.</p>
-      <p class="about">In my own time I build small tools for learning languages, meditation and
-        everyday life, and I study psychology with the Open University.</p>
-      <div class="actions">
-        <a class="btn primary" href="/cv/">Résumé</a>
-        <a class="btn" id="linkedin" href="https://www.linkedin.com/in/joelmarstonharvey/" rel="me noopener">LinkedIn</a>
-        <a class="btn" href="https://blog.joelmharvey.com">Blog</a>
-        <a class="btn" href="https://github.com/JoelMHarvey" rel="me noopener">GitHub</a>
+      <img class="skyline" alt="Woodblock-style view of Tokyo Tower, a train crossing the river and Mount Fuji at sunrise" src="/research/assets/tokyo.webp" width="1536" height="1024" fetchpriority="high">
+    </section>
+    <section class="shell band" id="work" aria-labelledby="featured-title">
+      <div class="row"><h2 id="featured-title">Selected work<span>.</span></h2><a class="more" href="#projects"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg> All projects</a></div>
+      <div class="features">
+        <a href="https://www.airgap.life" data-feature="airgap"><div class="art forest"></div><h3>Airgap</h3>
+          <p>Pick a practical skill, read a short lesson, then put the screen away and try it with your hands.</p></a>
+        <a href="https://nihongo.joelmharvey.com" data-feature="nihongo" rel="nofollow"><div class="art town"></div><h3>Nihongo</h3>
+          <p>Practise Japanese in short games that adjust to your level, from particles to whole sentences. By invitation.</p></a>
+        <a href="https://morse.joelmharvey.com" data-feature="morse"><div class="art sea"></div><h3>Morse Map</h3>
+          <p>Trace a letter on a hand-drawn map, listen to its rhythm, then send a friend a message in Morse code.</p></a>
       </div>
-
-      <!-- Today: filled from the live list's "today" part (the showcase service
-           in JoelMHarvey/projects). A box whose part is missing stays hidden. -->
-      <section class="today" id="today" hidden aria-label="Today">
-        <div class="tbox" id="t-zen" hidden>
-          <div class="tlabel">Zen of the day</div>
-          <b id="t-zen-title"></b>
-          <p class="ttext" id="t-zen-text"></p>
-          <a class="tmore" id="t-zen-link" href="#" rel="noopener" hidden>Another reading</a>
-        </div>
-        <div class="tbox kanji" id="t-kanji" hidden>
-          <div class="tlabel">Kanji of the day <span id="t-kanji-level"></span></div>
-          <div class="krow">
-            <span class="kchar" id="t-kanji-char" lang="ja"></span>
-            <div><b id="t-kanji-reading" lang="ja"></b><p class="ttext" id="t-kanji-meaning"></p></div>
-          </div>
-          <p class="kex" id="t-kanji-ex" lang="ja"></p>
-        </div>
-        <div class="tbox" id="t-airgap" hidden>
-          <div class="tlabel">Today's side quest from <a href="https://www.airgap.life">AirGap</a></div>
-          <a class="ttitle" id="t-airgap-link" href="#" rel="noopener"><b id="t-airgap-title"></b></a>
-          <p class="ttext" id="t-airgap-text"></p>
-        </div>
-        <div class="tbox" id="t-blog" hidden>
-          <div class="tlabel">Latest from the <a href="https://blog.joelmharvey.com">blog</a> <span id="t-blog-date"></span></div>
-          <a class="ttitle" id="t-blog-link" href="#"><b id="t-blog-title"></b></a>
-        </div>
-      </section>
-      <footer class="small">
-        <a href="mailto:joelharvey@me.com">joelharvey@me.com</a>
-        <a href="https://found.joelmharvey.com">Found my phone?</a>
-        <a href="/me/" rel="nofollow">Sign in</a>
-      </footer>
-    </header>
-
-    <section id="work">
-      <h2>Things I've built</h2>
-      <p class="lead">Side projects, made and run in my own time. Some ask for an invite.</p>
-
+    </section>
+    <section class="career" id="experience"><div class="shell band split">
+      <div><h2>Experience<span>.</span></h2>
+        <p>More than 25 years in banking technology have taken me from London to Hong Kong, Singapore and Tokyo.</p>
+        <div class="actions"><a href="/cv/">Full résumé</a><a id="linkedin" href="https://www.linkedin.com/in/joelmarstonharvey/" rel="me noopener">LinkedIn</a></div>
+      </div>
+      <div class="jobs">
+        <h3>Morgan Stanley <small>Tokyo · 2017–present</small></h3>
+        <p>As Executive Director in Technology, I lead production support and site reliability for foreign exchange trading across Asia. I previously led the Tokyo team supporting Asian equities.</p>
+        <h3>J.P. Morgan <small>Singapore · 2014–2017</small></h3>
+        <p>I led the team handling the investment bank’s most urgent incidents during Asian trading hours. Within a year, we cut recovery time from about four hours to under two.</p>
+      </div>
+    </div></section>
+    <section class="shell band split" id="research">
+      <div><h2>Research<span>.</span></h2><p>In my psychology studies, I’m interested in how people make decisions under pressure, and how we can tell when care has fallen short.</p>
+        <a class="journal" href="/research/">Explore the research journal</a></div>
+      <div class="papers">
+        <a href="/research/the-anatomy-of-suffering/"><small>Psychology</small>The Anatomy of Suffering</a>
+        <a href="/research/when-dentistry-becomes-commerce/"><small>Patient choice</small>When Dentistry Becomes Commerce</a>
+        <a href="/research/clinical-contact/"><small>Mental health care</small>Who Makes the Next Contact?</a>
+      </div>
+    </section>
+    <section class="shell band" id="projects">
+      <div class="row"><h2>All projects<span>.</span></h2><a class="more" href="https://github.com/JoelMHarvey" rel="me noopener">GitHub</a></div>
       <div class="group">
         <h3>Learning &amp; everyday</h3>
     <div class="links" data-section="daily">
@@ -311,9 +164,75 @@
     </div>
       </div>
     </section>
+    <section class="shell band daily" aria-labelledby="daily-title">
+      <h2 id="daily-title">Today in Tokyo<span>.</span></h2>
+      <!-- Today: filled from the live list's "today" part (the showcase service
+           in JoelMHarvey/projects). A box whose part is missing stays hidden. -->
+      <section class="today" id="today" hidden aria-label="Today">
+        <div class="tbox" id="t-zen" hidden>
+          <div class="tlabel">Zen of the day</div>
+          <b id="t-zen-title"></b>
+          <p class="ttext" id="t-zen-text"></p>
+          <a class="tmore" id="t-zen-link" href="#" rel="noopener" hidden>Another reading</a>
+        </div>
+        <div class="tbox kanji" id="t-kanji" hidden>
+          <div class="tlabel">Kanji of the day <span id="t-kanji-level"></span></div>
+          <div class="krow">
+            <span class="kchar" id="t-kanji-char" lang="ja"></span>
+            <div><b id="t-kanji-reading" lang="ja"></b><p class="ttext" id="t-kanji-meaning"></p></div>
+          </div>
+          <p class="kex" id="t-kanji-ex" lang="ja"></p>
+        </div>
+        <div class="tbox" id="t-airgap" hidden>
+          <div class="tlabel">Today's side quest from <a href="https://www.airgap.life">AirGap</a></div>
+          <a class="ttitle" id="t-airgap-link" href="#" rel="noopener"><b id="t-airgap-title"></b></a>
+          <p class="ttext" id="t-airgap-text"></p>
+        </div>
+        <div class="tbox" id="t-blog" hidden>
+          <div class="tlabel">Latest from the <a href="https://blog.joelmharvey.com">blog</a> <span id="t-blog-date"></span></div>
+          <a class="ttitle" id="t-blog-link" href="#"><b id="t-blog-title"></b></a>
+        </div>
+      </section>
+  <div class="newsbar">
+    <div class="news" id="news" hidden aria-label="Latest headlines">
+      <span class="news-tag">Latest</span>
+      <a class="news-line" id="news-link" href="#" rel="noopener"><span id="news-text"></span><span class="news-cursor" aria-hidden="true"></span></a>
+      <span class="news-meta"><span id="news-time"></span> · <a id="news-credit" href="https://www.bbc.co.uk/news" rel="noopener">BBC News</a></span>
+    </div>
+  </div>
+    </section>
   </main>
+  <footer>
+    <div class="shell">
+      <h2>Get in touch<span>.</span></h2>
+      <p>For roles, projects or a conversation about the research, email me at <a href="mailto:joelharvey@me.com">joelharvey@me.com</a>.</p>
+      <div class="foot"><span>© Joel Harvey</span><a href="https://found.joelmharvey.com">Found my phone?</a><a href="/me/" rel="nofollow">Sign in</a></div>
+    </div>
+  </footer>
+  <script>
+    const clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tokyo', hour:'2-digit', minute:'2-digit' });
+    function tick() { document.getElementById('local').textContent = clock.format(new Date()) + ' JST'; }
+    tick();
+    setInterval(tick, 15000);
 
-
+    // Match the selection to public links, including the no-service fallback.
+    function refreshSelection() {
+      const links = Array.from(document.querySelectorAll('.links a[data-app]'));
+      document.querySelectorAll('[data-feature]').forEach(card => {
+        const match = links.find(a => a.hostname === card.hostname ||
+          (card.dataset.feature === 'airgap' && a.hostname === 'airgap.life'));
+        card.hidden = !match;
+        if (match) {
+          card.href = match.href;
+          card.rel = match.rel;
+        }
+      });
+      document.getElementById('work').hidden = !document.querySelector('[data-feature]:not([hidden])');
+      document.querySelector('.primary').href = document.querySelector('.mast nav a').href =
+        document.getElementById('work').hidden ? '#projects' : '#work';
+    }
+    refreshSelection();
+  </script>
   <script>
     // The apps shown here come from the switches in the private area. The
     // list baked into this page is .github/registry/public.txt; when the live
@@ -422,11 +341,12 @@
           a.appendChild(text);
           div.appendChild(a);
         });
+        refreshSelection();
       }).catch(function () {});
     })();
   </script>
   <script>
-    // Latest headline across the top of the page. For Joel, signed in to the
+    // Latest headline below the daily readings. For Joel, signed in to the
     // single login, it comes from news.joelmharvey.com/api/mine: every outlet,
     // which is personal use. For everyone else that answer is a sign-in
     // redirect, and the bar uses /api/public instead, which carries only

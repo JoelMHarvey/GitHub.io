@@ -78,6 +78,18 @@
     footer a { color: var(--mut); text-decoration: none; }
     footer a:hover { color: var(--accent); }
     footer .right { margin-left: auto; }
+
+    /* Latest headlines (BBC News, from news.joelmharvey.com/api/public), typed out a letter at a time. */
+    .news { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.6rem; padding-bottom: 0.9rem; margin-bottom: 0.2rem; border-bottom: 1px solid var(--line); }
+    .news[hidden] { display: none; }
+    .news-tag { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #fff; background: #c8102e; border-radius: 4px; padding: 0.1rem 0.4rem; }
+    footer a.news-line { flex: 1 1 18rem; color: var(--ink); font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.85rem; min-height: 1.4em; }
+    footer a.news-line:hover { color: var(--accent); }
+    .news-cursor { display: inline-block; width: 0.55em; height: 1em; margin-left: 1px; vertical-align: -0.15em; background: #c8102e; animation: newsblink 1s steps(1) infinite; }
+    @keyframes newsblink { 50% { opacity: 0; } }
+    .news-meta { font-size: 0.78rem; color: var(--dim); white-space: nowrap; }
+    footer .news-meta a { color: var(--dim); }
+    @media (prefers-reduced-motion: reduce) { .news-cursor { animation: none; } }
   </style>
 </head>
 <body>
@@ -197,6 +209,11 @@
     </section>
 
     <footer>
+      <div class="news" id="news" hidden aria-label="Latest headlines">
+        <span class="news-tag">Latest</span>
+        <a class="news-line" id="news-link" href="#" rel="noopener"><span id="news-text"></span><span class="news-cursor" aria-hidden="true"></span></a>
+        <span class="news-meta"><span id="news-time"></span> · <a id="news-credit" href="https://www.bbc.co.uk/news" rel="noopener">BBC News</a></span>
+      </div>
       <a href="mailto:joelharvey@me.com">joelharvey@me.com</a>
       <a href="/lostphone/">Found my phone?</a>
       <a class="right" href="/me/" rel="nofollow">Sign in</a>
@@ -240,6 +257,53 @@
           div.appendChild(a);
         });
       }).catch(function () {});
+    })();
+  </script>
+  <script>
+    // Latest headlines in the footer, from news.joelmharvey.com/api/public. That
+    // feed carries only outlets whose terms allow their headlines on another
+    // site (today the BBC), each credited and linked to its own story. The five
+    // newest take turns, each typed out a letter at a time. If the feed does not
+    // answer, the line stays hidden.
+    (function () {
+      if (!window.fetch) return;
+      var box = document.getElementById('news'), link = document.getElementById('news-link');
+      var text = document.getElementById('news-text'), time = document.getElementById('news-time');
+      var credit = document.getElementById('news-credit');
+      var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var hm = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit' });
+      var items = [], at = 0, timer = null;
+      function show() {
+        clearTimeout(timer);
+        if (!items.length) { box.hidden = true; return; }
+        var it = items[at % items.length]; at++;
+        box.hidden = false;
+        link.href = it.url;
+        link.setAttribute('aria-label', it.t);
+        credit.textContent = it.credit || 'BBC News';
+        time.textContent = hm.format(it.at) + ' JST';
+        if (still) { text.textContent = it.t; timer = setTimeout(show, 9000); return; }
+        var chars = Array.from(it.t), k = 0, step = Math.max(15, Math.min(45, 2800 / chars.length));
+        (function type() {
+          text.textContent = chars.slice(0, ++k).join('');
+          timer = setTimeout(k < chars.length ? type : show, k < chars.length ? step : 8000);
+        })();
+      }
+      function load() {
+        fetch('https://news.joelmharvey.com/api/public', { cache: 'no-store' }).then(function (r) {
+          return r.ok ? r.json() : null;
+        }).then(function (d) {
+          if (!d || !Array.isArray(d.items)) return;
+          var fresh = d.items.filter(function (i) {
+            return i && typeof i.t === 'string' && /^https:\/\//.test(i.url || '') && i.at > 0;
+          }).slice(0, 5);
+          var first = !items.length;
+          items = fresh; at = 0;
+          if (first) show();
+        }).catch(function () {});
+      }
+      load();
+      setInterval(load, 120000);
     })();
   </script>
 </body>

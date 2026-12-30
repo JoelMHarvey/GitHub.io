@@ -308,7 +308,7 @@
    "icon": "🏇",
    "blurb": "A card-racing game: the four aces run as racehorses, with spoken commentary. Open a room and everyone plays on their own phone. Play chips only.",
    "nofollow": false,
-   "public": false
+   "public": true
   },
   {
    "slug": "ana",
@@ -318,7 +318,7 @@
    "icon": "🧩",
    "blurb": "Anagram solver, dictionary, thesaurus and cryptic crossword tools on one page.",
    "nofollow": false,
-   "public": false
+   "public": true
   },
   {
    "slug": "4lang",

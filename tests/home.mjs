@@ -86,6 +86,26 @@ await t('headlines are typed out as text, credited, and only https links are use
     || `href=${href} credit=${credit} bold=${!!bold} errors=${errs}`;
 });
 
+await t('only the newest headline shows, and a reload does not type it out again', async () => {
+  const now = Date.now();
+  const full = 'Newest headline, long enough to see whether it is typed out again';
+  const news = { items: [
+    { id: 'old', t: 'An older headline', s: 'bbc', url: 'https://www.bbc.co.uk/news/old', at: now - 3600000, credit: 'BBC News' },
+    { id: 'new', t: full, s: 'bbc', url: 'https://www.bbc.co.uk/news/new', at: now - 120000, credit: 'BBC News' }
+  ] };
+  const { page, errs, ctx } = await open('/', { news });
+  await page.waitForFunction((f) => document.getElementById('news-text').textContent === f, full, { timeout: 8000 });
+  const age = await page.textContent('#news-time');
+  await page.reload();
+  await page.waitForFunction(() => document.getElementById('news-text').textContent.length > 0);
+  const firstSeen = await page.textContent('#news-text');
+  await page.waitForTimeout(1500);
+  const later = await page.textContent('#news-text');
+  await ctx.close();
+  return firstSeen === full && later === full && /2 min ago/.test(age) && errs.length === 0
+    || `afterReload=${firstSeen.length} of ${full.length} later=${later} age=${age} errors=${errs}`;
+});
+
 await t('with no today part, the today boxes stay hidden', async () => {
   const { page } = await open('/', { live: { apps: [] } });
   return (await page.isHidden('#today')) || 'today shown';

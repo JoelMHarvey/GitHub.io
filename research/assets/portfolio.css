@@ -192,10 +192,26 @@ h1 {font-size:clamp(3.8rem,5.85vw,5.5rem);line-height:1;margin:0 0 .075em -.03em
   .art {width:72px}
 }
 /* Kanji of the day and the side quest: ‹ › to roll through the others */
-#t-kanji .tlabel,#t-airgap .tlabel {display:flex;align-items:center;gap:.35rem;flex-wrap:wrap}
+#t-kanji .tlabel,#t-airgap .tlabel,#t-zen .tlabel {display:flex;align-items:center;gap:.35rem;flex-wrap:wrap}
 .knav {margin-left:auto;display:flex;gap:.25rem;text-transform:none;letter-spacing:0}
 .knav button {font:600 .8rem/1 "Helvetica Neue",Arial,sans-serif;color:inherit;background:none;border:1px solid var(--line);border-radius:6px;min-width:1.75rem;height:1.6rem;padding:0 .45rem;cursor:pointer}
 .knav button:hover,.knav button:focus-visible {border-color:currentColor}
 @media (max-width:600px) {.knav button {min-width:2.5rem;height:2.25rem;font-size:.95rem}}
 /* FX reference rates under the footer links */
 #fx {flex-basis:100%;font-size:.78rem;font-variant-numeric:tabular-nums;color:var(--muted)}
+/* Today's weather, in the sky beside Tokyo Tower. The box sits where the
+   picture sits (same rules as .skyline); phones get one line in the header. */
+.sky {position:absolute;z-index:0;right:0;top:0;width:min(51%,650px);height:100%;pointer-events:none}
+.wx {position:absolute;top:13%;right:8%;pointer-events:auto;display:grid;justify-items:end;gap:.12rem;text-align:right;color:var(--ink);text-shadow:0 0 6px var(--paper),0 0 14px var(--paper)}
+.wx-label {font:600 .7rem/1.3 "Helvetica Neue",Arial,sans-serif;letter-spacing:.095em;text-transform:uppercase;color:#9c341e}
+.wx-now {display:flex;align-items:center;gap:.4rem;font:500 2.3rem/1 var(--serif)}
+.wx-icon svg {display:block}
+.wx-desc {font-size:.9rem;font-weight:550}
+.wx-range {font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.wx-credit {font-size:.62rem;color:var(--muted);text-decoration:none;margin-top:.15rem}
+.wx-credit:hover {text-decoration:underline}
+#wx-mini {display:none}
+@media(min-width:1580px) {.sky {right:calc(50% - 650px)}}
+@media(min-width:1000px) and (max-height:810px) {.sky {width:min(49%,545px)}}
+@media(max-width:1090px) {.sky {width:50%}}
+@media(max-width:760px) {.sky {display:none} #wx-mini:not([hidden]) {display:inline}}

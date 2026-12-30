@@ -209,29 +209,48 @@ await t('the footer shows FX for the yen, dollar, pound and New Zealand dollar',
   return (fx === 'USD/JPY 156.20 · GBP/JPY 195.25 · NZD/JPY 89.26 · GBP/USD 1.2500 · NZD/USD 0.5714' && errs.length === 0) || `fx=${fx} errors=${errs}`;
 });
 
-await t('today\'s Tokyo weather sits in the sky, with its source named', async () => {
-  const { page, ctx, errs } = await open('/');
-  await page.waitForSelector('#wx:not([hidden])');
-  const temp = await page.textContent('#wx-temp');
-  const desc = await page.textContent('#wx-desc');
-  const range = await page.textContent('#wx-range');
-  const icon = await page.locator('#wx-icon svg').count();
-  const credit = await page.getAttribute('.wx-credit', 'href');
-  await ctx.close();
-  return (temp === '8°' && desc === 'Partly cloudy' && range === 'High 11° · Low 3° · 30% rain' && icon === 1 && credit === 'https://open-meteo.com/' && errs.length === 0)
-    || `temp=${temp} desc=${desc} range=${range} icon=${icon} credit=${credit} errors=${errs}`;
-});
-
-await t('on a phone the weather is one line in the header', async () => {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+const WX = (code, isDay, rain) => ({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'application/json',
+  body: JSON.stringify({ current: { temperature_2m: 8.4, weather_code: code, is_day: isDay }, daily: { temperature_2m_max: [11.2], temperature_2m_min: [2.6], precipitation_probability_max: [rain] } }) });
+async function weatherAt(width, height) {
+  const ctx = await browser.newContext({ viewport: { width, height } });
   const page = await ctx.newPage();
-  await page.route('**/api.open-meteo.com/**', (r) => r.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'application/json', body: JSON.stringify({ current: { temperature_2m: 8.4, weather_code: 0, is_day: 0 }, daily: { temperature_2m_max: [11], temperature_2m_min: [3], precipitation_probability_max: [0] } }) }));
+  const errs = [];
+  page.on('pageerror', (e) => errs.push(e.message));
+  await page.route('**/api.open-meteo.com/**', (r) => r.fulfill(WX(2, 1, 30)));
+  await page.route('**/api.frankfurter.dev/**', (r) => r.fulfill({ status: 503, body: '' }));
   await page.goto(BASE + '/');
-  await page.waitForFunction(() => !document.getElementById('wx-mini').hidden);
-  const mini = await page.textContent('#wx-mini');
-  const cardShown = await page.isVisible('#wx');
+  await page.waitForFunction(() => !document.getElementById('wx').hidden || !document.getElementById('wx-mini').hidden);
+  await page.waitForTimeout(200);
+  const out = await page.evaluate(() => {
+    const card = document.getElementById('wx'), img = document.querySelector('.skyline');
+    const c = card.getBoundingClientRect(), r = img.getBoundingClientRect();
+    // Where the picture's tower stands (x 1135 of 1536), as drawn at this size.
+    const s = Math.max(r.width / img.naturalWidth, r.height / img.naturalHeight);
+    const [px] = getComputedStyle(img).objectPosition.split(' ');
+    const ox = (r.width - img.naturalWidth * s) * parseFloat(px) / 100;
+    const towerRight = r.left + ox + 1135 * (img.naturalWidth / 1536) * s;
+    return { card: !card.hidden, mini: !document.getElementById('wx-mini').hidden, miniText: document.getElementById('wx-mini').textContent,
+      inside: c.left >= r.left - 1 && c.right <= r.right + 1 && c.top >= r.top - 1 && c.bottom <= r.bottom + 1,
+      clearOfTower: c.left >= towerRight, over: c.width ? document.elementFromPoint(c.left + c.width / 2, c.top + 8)?.closest('#wx') !== null : false,
+      temp: document.getElementById('wx-temp').textContent, desc: document.getElementById('wx-desc').textContent,
+      range: document.getElementById('wx-range').textContent, rain: document.getElementById('wx-rain').textContent,
+      credit: document.querySelector('.wx-credit').getAttribute('href'), styled: getComputedStyle(card).position };
+  });
   await ctx.close();
-  return (mini === ' · 8° clear' && !cardShown) || `mini=${mini} cardShown=${cardShown}`;
+  return { ...out, errs };
+}
+
+for (const [w, h] of [[1440, 900], [1280, 800], [1100, 800]]) {
+  await t(`at ${w}px the weather card sits styled in the sky right of the tower`, async () => {
+    const o = await weatherAt(w, h);
+    return (o.card && !o.mini && o.styled === 'absolute' && o.inside && o.clearOfTower && o.over && o.temp === '8°' && o.desc === 'Partly cloudy'
+      && o.range === 'High 11° · Low 3°' && o.rain === '30% chance of rain' && o.credit === 'https://open-meteo.com/' && o.errs.length === 0) || JSON.stringify(o);
+  });
+}
+
+await t('on a phone the weather is one line beside the clock instead', async () => {
+  const o = await weatherAt(390, 844);
+  return (!o.card && o.mini && o.miniText === ' · 8° partly cloudy' && o.errs.length === 0) || JSON.stringify(o);
 });
 
 await t('the zen box rolls through other readings and back round to today', async () => {

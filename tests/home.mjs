@@ -129,9 +129,24 @@ await t('today shows zen, kanji and side quest as text, with only safe links', a
   const kanji = await page.textContent('#t-kanji-char');
   const ex = await page.textContent('#t-kanji-ex');
   const airgap = await page.isHidden('#t-airgap');
-  return (zen === 'Dictionary <i>text</i>' && zenLink === 'https://zen.joelmharvey.com/' && kanji === '青'
+  const source = await page.textContent('#t-zen-text');
+  return (zen === 'An open door.' && source === '— Dictionary <i>text</i>' && zenLink === 'https://zen.joelmharvey.com/' && kanji === '青'
     && ex === '青年（せいねん）youth' && airgap && errs.length === 0)
-    || `zen=${zen} link=${zenLink} kanji=${kanji} ex=${ex} airgapHidden=${airgap} errors=${errs}`;
+    || `zen=${zen} source=${source} link=${zenLink} kanji=${kanji} ex=${ex} airgapHidden=${airgap} errors=${errs}`;
+});
+
+await t('the zen quote leads, with a short source line in place of the editor\'s notes', async () => {
+  const { page, ctx, errs } = await open('/');
+  const day = new Date(Date.now() + 32400000).toISOString().slice(0, 10);
+  await page.route('**/today.json', (r) => r.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'application/json',
+    body: JSON.stringify({ day, title: 'Sengcan 僧璨 · traditional attribution · Xinxin Ming · Faith in Mind · Selection 14 · Free English rendering · selection numbers are editorial', body: 'A dream, an illusion, a flower in the air. Why strain to catch it?' }) }));
+  await page.reload();
+  await page.waitForFunction(() => /Why strain/.test(document.getElementById('t-zen-title').textContent));
+  const quote = await page.textContent('#t-zen-title');
+  const source = await page.textContent('#t-zen-text');
+  await ctx.close();
+  return (quote === 'A dream, an illusion, a flower in the air. Why strain to catch it?' && source === '— Sengcan, Xinxin Ming' && errs.length === 0)
+    || `quote=${quote} source=${source} errors=${errs}`;
 });
 
 await t('the blog button goes to the blog', async () => {

@@ -369,6 +369,45 @@ await t('the three home views share the same header and support browser history'
   return direct && !errs.length || 'view or history failed ' + errs;
 });
 
+await t('research roadmap has stable links, mobile filters and standalone prompts', async () => {
+  const { page, ctx, errs } = await open('/research/');
+  try {
+    await page.setViewportSize({ width: 375, height: 812 });
+    const links = page.locator('.entry a[href*="roadmap/"]');
+    if (await links.count() !== 7) return 'missing project question links';
+    await page.locator('.entry a[href="roadmap/?topic=D"]').click();
+    await page.waitForSelector('#D01');
+    if (await page.locator('.result').count() !== 10) return 'unexpected topic size';
+    await page.locator('#D01 > summary').click();
+    await page.locator('#D01 .prompt summary').click();
+    const text = await page.locator('#D01 textarea').inputValue();
+    if (!text.includes('D01') || !text.includes('https://') || !text.includes('Research question')) return 'incomplete prompt';
+    if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) return 'roadmap overflows';
+    const download = page.waitForEvent('download', {timeout: 5000});
+    await page.locator('#D01 .actions button').last().click();
+    const file = await download;
+    if (file.suggestedFilename() !== 'D01.md' || readFileSync(await file.path(),'utf8').trim() !== text.trim()) return 'download mismatch';
+    await page.click('#reset');
+    await page.selectOption('#scope','desk');
+    if (!(await page.textContent('#count')).includes('of 92 ')) return 'desk studies filter';
+    await page.click('#next');
+    if (!(await page.textContent('#count')).startsWith('11')) return 'next page missing';
+    await page.fill('#keywords','G01');
+    if (await page.locator('.result').count() !== 1 || !(await page.isVisible('#G01'))) return 'ID search failed';
+    await page.goto(BASE + '/research/roadmap/#M10');
+    await page.waitForSelector('#M10[open]');
+    const valid = await page.evaluate(() =>
+      questions.length === 120 && new Set(questions.map(q => q.id)).size === 120 &&
+      Object.keys(researchTopics).length === 12 &&
+      Object.keys(researchTopics).every(k => questions.filter(q => q.topic === k).length === 10) &&
+      !/research\.joelmharvey\.com|\/me\/|MyOwnArc/i.test(JSON.stringify([questions, researchTopics]))
+    );
+    return (valid && !errs.length) || 'roadmap data or console error ' + errs;
+  } finally {
+    await ctx.close();
+  }
+});
+
 await t('each study links to readable supporting material on mobile', async () => {
   const { page, ctx, errs } = await open('/research/');
   await page.setViewportSize({width: 375, height: 812});

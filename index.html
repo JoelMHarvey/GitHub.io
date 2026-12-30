@@ -372,11 +372,13 @@
     })();
   </script>
   <script>
-    // Latest headlines across the top of the page, from news.joelmharvey.com/api/public. That
-    // feed carries only outlets whose terms allow their headlines on another
-    // site (today the BBC), each credited and linked to its own story. The five
-    // newest take turns, each typed out a letter at a time. If the feed does not
-    // answer, the line stays hidden.
+    // Latest headline across the top of the page, from news.joelmharvey.com/api/public.
+    // That feed carries only outlets whose terms allow their headlines on another
+    // site (today the BBC), each credited and linked to its own story. Only the
+    // newest one shows, with how long ago it came out. It is typed out a letter
+    // at a time only when it is new to this browser, so a reload does not replay
+    // it; a newer one arriving while the page is open is typed in its place.
+    // If the feed does not answer, the line stays hidden.
     (function () {
       if (!window.fetch) return;
       var box = document.getElementById('news'), link = document.getElementById('news-link');
@@ -386,20 +388,28 @@
       // Power Mode or with Reduce Motion on): new letters are not movement, and
       // only the blinking cursor is stilled then, in the CSS.
       var hm = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit' });
-      var items = [], at = 0, timer = null;
-      function show() {
+      var KEY = 'jmh_news_seen', shown = null, timer = null;
+      function seen() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+      function remember(id) { try { localStorage.setItem(KEY, id); } catch (e) {} }
+      function age() {
+        if (!shown) return;
+        var m = Math.max(0, Math.round((Date.now() - shown.at) / 60000));
+        var a = m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.floor(m / 60) + ' hr ' + (m % 60) + ' min ago';
+        time.textContent = hm.format(shown.at) + ' JST · ' + a;
+      }
+      function show(it) {
         clearTimeout(timer);
-        if (!items.length) { box.hidden = true; return; }
-        var it = items[at % items.length]; at++;
+        shown = it;
         box.hidden = false;
         link.href = it.url;
         link.setAttribute('aria-label', it.t);
         credit.textContent = it.credit || 'BBC News';
-        time.textContent = hm.format(it.at) + ' JST';
+        age();
+        if (seen() === it.id) { text.textContent = it.t; return; }
         var chars = Array.from(it.t), k = 0, step = Math.max(15, Math.min(45, 2800 / chars.length));
         (function type() {
           text.textContent = chars.slice(0, ++k).join('');
-          timer = setTimeout(k < chars.length ? type : show, k < chars.length ? step : 8000);
+          if (k < chars.length) timer = setTimeout(type, step); else remember(it.id);
         })();
       }
       function load() {
@@ -407,16 +417,15 @@
           return r.ok ? r.json() : null;
         }).then(function (d) {
           if (!d || !Array.isArray(d.items)) return;
-          var fresh = d.items.filter(function (i) {
-            return i && typeof i.t === 'string' && /^https:\/\//.test(i.url || '') && i.at > 0;
-          }).slice(0, 5);
-          var first = !items.length;
-          items = fresh; at = 0;
-          if (first) show();
+          var newest = d.items.filter(function (i) {
+            return i && typeof i.t === 'string' && typeof i.id === 'string' && /^https:\/\//.test(i.url || '') && i.at > 0;
+          }).sort(function (a, b) { return b.at - a.at; })[0];
+          if (newest && (!shown || newest.id !== shown.id)) show(newest);
         }).catch(function () {});
       }
       load();
-      setInterval(load, 120000);
+      setInterval(load, 60000);
+      setInterval(age, 30000);
     })();
   </script>
 </body>

@@ -220,7 +220,7 @@ a#fx {color:var(--muted);text-decoration:none}
 a#fx:hover {color:var(--ink);text-decoration:underline}
 
 /* The passing train is drawn on a canvas laid exactly over the picture. */
-canvas.skyline.train {pointer-events:none}
+canvas.skyline.train,canvas.skyline.birds {pointer-events:none}
 
 a.kchar {color:inherit;text-decoration:none}
 a.kchar:hover {color:var(--red)}

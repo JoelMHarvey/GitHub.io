@@ -250,6 +250,21 @@ await t('the picture turns to night as the sun goes down in Tokyo', async () => 
   return ok || JSON.stringify({ out, alt });
 });
 
+await t('gulls fly across the sky by day and are gone at night', async () => {
+  const ink = async (q) => {
+    const { page, ctx, errs } = await open(q);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.waitForTimeout(700);
+    const a = await page.evaluate(() => { const c = document.querySelector('canvas.birds'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 60) n++; return n; });
+    await page.waitForTimeout(1200);
+    const b = await page.evaluate(() => { const c = document.querySelector('canvas.birds'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 60) h = (h * 31 + i) % 1000003; return h; });
+    await ctx.close();
+    return { a, b, errs: errs.length };
+  };
+  const day = await ink('/?sky=day'), night = await ink('/?sky=night');
+  return (day.a > 20 && night.a === 0 && day.errs === 0 && night.errs === 0) || JSON.stringify({ day, night });
+});
+
 await t('a Chuo line train crosses the bridge, behind the girders, as often as the Chuo Rapid runs', async () => {
   const { page, ctx, errs } = await open('/?train=demo');
   await page.setViewportSize({ width: 1440, height: 900 });

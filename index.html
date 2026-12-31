@@ -11,7 +11,7 @@
   <meta property="og:title" content="Joel Harvey · Technology leader in Tokyo">
   <meta property="og:image" content="https://joelmharvey.com/research/assets/tokyo.webp">
   <meta property="og:description" content="Trading systems, independent software and psychology research.">
-  <link rel="stylesheet" href="/research/assets/portfolio.css?v=20261231d">
+  <link rel="stylesheet" href="/research/assets/portfolio.css?v=20261231e">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -40,6 +40,7 @@
       </div>
       <img class="skyline" alt="Woodblock-style view of Tokyo Tower, a railway bridge over the river and Mount Fuji at sunrise" src="/research/assets/tokyo.webp" width="1536" height="1024" fetchpriority="high">
       <img class="skyline skyline-night" alt="" aria-hidden="true" data-src="/research/assets/tokyo-night.webp" width="1536" height="1024" decoding="async">
+      <canvas class="skyline birds" aria-hidden="true"></canvas>
       <canvas class="skyline train" aria-hidden="true"></canvas>
       <!-- Today's weather in the sky beside Tokyo Tower: Open-Meteo, free for a
            personal page, no key; its data is CC BY 4.0, hence the credit. -->
@@ -280,6 +281,74 @@
       update();
       setInterval(update, 60000);
       window.sunAltitude = sunAltitude;
+    })();
+
+    // Five gulls drift across the sky by day, gliding and now and then flapping, and
+    // settle out of sight as night falls. Drawn here, so the picture itself has no birds.
+    // With reduced motion they hold still where the picture used to show them.
+    (function () {
+      var cv = document.querySelector('canvas.birds'), base = document.querySelector('.skyline');
+      if (!cv || !cv.getContext || !base) return;
+      var ctx = cv.getContext('2d'), IW = 1536, IH = 1024, X0 = 140, X1 = 1470;
+      var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // Where the picture's birds were (centre x, y, size), and how each one drifts.
+      var B = [[604, 232, 12.5, 9.5, 0.0], [650, 282, 10.5, 11, 1.7], [724, 328, 8.5, 8.5, 3.1], [279, 354, 13.5, 10.5, 4.6], [775, 355, 7, 12.5, 2.3]];
+      function pos(v, free) {
+        if (/%$/.test(v)) return free * parseFloat(v) / 100;
+        if (/px$/.test(v)) return parseFloat(v);
+        return v === 'left' || v === 'top' ? 0 : v === 'right' || v === 'bottom' ? free : free / 2;
+      }
+      function view() {
+        var w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+        if (!w || !h) return null;
+        if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+        var s = Math.max(w / IW, h / IH), op = getComputedStyle(base).objectPosition.split(' ');
+        return { s: s * dpr, ox: pos(op[0] || '50%', w - IW * s) * dpr, oy: pos(op[1] || '50%', h - IH * s) * dpr, w: cv.width, h: cv.height };
+      }
+      // One gull at picture point (x, y), half-span s, wings raised by u (0 down .. 1 up).
+      function gull(v, x, y, s, u, alpha) {
+        var X = x * v.s + v.ox, Y = y * v.s + v.oy, k = s * v.s;
+        ctx.globalAlpha = alpha;
+        ctx.lineWidth = Math.max(1, k * 0.13);
+        ctx.beginPath(); // arched wings: up from the body, then down to the tip
+        ctx.moveTo(X - k, Y + (0.1 - 0.6 * u) * k);
+        ctx.quadraticCurveTo(X - 0.35 * k, Y - (0.15 + 0.75 * u) * k, X, Y);
+        ctx.quadraticCurveTo(X + 0.3 * k, Y - (0.1 + 0.45 * u) * k, X + 0.8 * k, Y + (0.05 - 0.3 * u) * k);
+        ctx.stroke();
+      }
+      function draw(t) {
+        var v = view();
+        if (!v) return;
+        ctx.clearRect(0, 0, v.w, v.h);
+        var day = 1 - (window.skyNight || 0);
+        if (day <= 0.01) return;
+        ctx.strokeStyle = '#353e4e'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        B.forEach(function (b, i) {
+          var x = b[0], y = b[1], u = 0.65;
+          if (!still) {
+            var span = X1 - X0;
+            x = X0 + ((((b[0] - X0) + b[3] * t) % span) + span) % span;
+            y = b[1] + 9 * Math.sin(t * 0.21 + b[4]) + 4 * Math.sin(t * 0.53 + b[4] * 2);
+            if (x > 1160) y = Math.min(y, 300 - (x - 1160) * 0.15); // keep above the right-hand towers
+            var cyc = (t + b[4] * 3) % 9;                             // flap for about two seconds in nine
+            u = cyc < 2.2 ? 0.62 + 0.38 * Math.sin(cyc * 2 * Math.PI * 2.1) : 0.65 + 0.05 * Math.sin(t + b[4]);
+          }
+          var edge = Math.min(1, (x - X0) / 90, (X1 - x) / 90);
+          gull(v, x, y, b[2], u, day * Math.max(0, edge) * 0.92);
+        });
+        ctx.globalAlpha = 1;
+      }
+      var seen = true, last = 0;
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { seen = e[0].isIntersecting; }).observe(cv);
+      function loop(now) {
+        if (!document.hidden && seen && now - last > 40) { last = now; draw(now / 1000); }
+        requestAnimationFrame(loop);
+      }
+      if (still) {
+        draw(0);
+        window.addEventListener('resize', function () { draw(0); });
+        window.addEventListener('skychange', function () { draw(0); });
+      } else requestAnimationFrame(loop);
     })();
 
     // A Chuo line train crosses the bridge now and then, as often as the Chuo Rapid runs

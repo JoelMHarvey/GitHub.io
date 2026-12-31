@@ -618,7 +618,11 @@ await t('the résumé page loads, with no draft note left', async () => {
   const { page, errs } = await open('/cv/');
   const draft = !(await page.$('#draft'));
   const jobs = await page.$$eval('.job', (j) => j.length);
-  return draft && jobs >= 7 && errs.length === 0 || `draft=${draft} jobs=${jobs} errors=${errs}`;
+  const links = await page.$$eval('main a', (as) => as.map((a) => a.getAttribute('href')));
+  const want = ['https://www.morganstanley.com', 'https://sre.google/workbook/table-of-contents/', 'https://kx.com/products/kdb/', 'https://joelmharvey.com/#projects'];
+  const n4 = /JLPT N4/.test(await page.textContent('main'));
+  const ok = want.every((w) => links.includes(w)) && links.every((h) => /^(https:\/\/|mailto:)/.test(h)) && n4;
+  return draft && jobs >= 7 && ok && errs.length === 0 || `draft=${draft} jobs=${jobs} links=${links} n4=${n4} errors=${errs}`;
 });
 
 await t('the research link is visible with a live or fallback showcase', async () => {

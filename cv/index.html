@@ -31,6 +31,9 @@
     .job { margin-bottom: 1.15rem; }
     .job-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 1rem; }
     .job-head b { font-weight: 600; }
+    /* Links inside the experience and skills read as text, with a quiet underline. */
+    .job a, .cols a, main > p:last-of-type a { color: inherit; text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+    .job a:hover, .cols a:hover { color: var(--accent); text-decoration-color: currentColor; }
     .when { color: var(--dim); font-size: 0.9rem; white-space: nowrap; }
     .where { color: var(--mut); font-size: 0.92rem; }
     .job p { margin-top: 0.25rem; font-size: 1rem; }
@@ -82,41 +85,41 @@
     <h2>Experience</h2>
 
     <div class="job">
-      <div class="job-head"><b>Morgan Stanley — Executive Director, Technology</b><span class="when">2017 – present</span></div>
+      <div class="job-head"><b><a href="https://www.morganstanley.com">Morgan Stanley</a> — Executive Director, Technology</b><span class="when">2017 – present</span></div>
       <div class="where">Tokyo</div>
       <ul>
         <li><b>FX RPE Lead, Asia</b> (2025 – present): leads production support and site reliability for the FX business across Asia.</li>
-        <li><b>Equities RPE Lead, Tokyo</b> (2017 – 2025): led the equities support SRE team for the Asia equity business, and office-wide work on Tokyo culture.</li>
+        <li><b>Equities RPE Lead, Tokyo</b> (2017 – 2025): led the equities support <a href="https://sre.google/workbook/table-of-contents/">SRE</a> team for the Asia equity business, and office-wide work on Tokyo culture.</li>
       </ul>
     </div>
 
     <div class="job">
-      <div class="job-head"><b>J.P. Morgan — Incident Management Lead</b><span class="when">2014 – 2017</span></div>
+      <div class="job-head"><b><a href="https://www.jpmorgan.com">J.P. Morgan</a> — Incident Management Lead</b><span class="when">2014 – 2017</span></div>
       <div class="where">Singapore</div>
       <p>Led the priority-one incident team for the Investment Bank in Asia hours, and cut the time to
         recover from about four hours to under two within a year.</p>
     </div>
 
     <div class="job">
-      <div class="job-head"><b>Citi — Global Lead, Platform Tools and Monitoring</b><span class="when">2011 – 2014</span></div>
+      <div class="job-head"><b><a href="https://www.citigroup.com">Citi</a> — Global Lead, Platform Tools and Monitoring</b><span class="when">2011 – 2014</span></div>
       <div class="where">Singapore</div>
       <p>Ran eight tools and monitoring projects across markets, and built a second-level support team in Singapore.</p>
     </div>
 
     <div class="job">
-      <div class="job-head"><b>Citi — Asia Equities Support Manager</b><span class="when">2010 – 2011</span></div>
+      <div class="job-head"><b><a href="https://www.citigroup.com">Citi</a> — Asia Equities Support Manager</b><span class="when">2010 – 2011</span></div>
       <div class="where">Hong Kong</div>
       <p>Built an equities trading-floor support team of eight, and a monitoring setup that cut incidents sharply.</p>
     </div>
 
     <div class="job">
-      <div class="job-head"><b>Merrill Lynch — Support Manager</b><span class="when">2006 – 2010</span></div>
+      <div class="job-head"><b><a href="https://www.ml.com">Merrill Lynch</a> — Support Manager</b><span class="when">2006 – 2010</span></div>
       <div class="where">London, then Hong Kong</div>
       <p>Managed support for more than thirty equity-linked applications, including a team in India.</p>
     </div>
 
     <div class="job">
-      <div class="job-head"><b>Morgan Stanley — Application Support Group</b><span class="when">2000 – 2006</span></div>
+      <div class="job-head"><b><a href="https://www.morganstanley.com">Morgan Stanley</a> — Application Support Group</b><span class="when">2000 – 2006</span></div>
       <div class="where">London</div>
       <p>Supported the equities trading floor, then joined the infrastructure team: FIX connectivity, outages and IPOs.</p>
     </div>
@@ -129,9 +132,9 @@
 
     <div class="job">
       <div class="job-head"><b>Earlier</b><span class="when">1987 – 1999</span></div>
-      <p>Trading-floor support at ANZ Investment Bank; desktop and network support at Jardine Lloyd
-        Thompson; client support and team leadership at Thomson Financial; technical support at Nokia
-        Mobile Phones; radio propagation analysis at Philips Telecom; and my first roles in technical
+      <p>Trading-floor support at <a href="https://www.anz.com">ANZ</a> Investment Bank; desktop and network support at Jardine Lloyd
+        Thompson; client support and team leadership at Thomson Financial; technical support at <a href="https://www.nokia.com">Nokia</a>
+        Mobile Phones; radio propagation analysis at <a href="https://www.philips.com">Philips</a> Telecom; and my first roles in technical
         support and client administration.</p>
     </div>
 
@@ -139,15 +142,15 @@
     <div class="cols">
       <ul>
         <li>Incident and problem management</li>
-        <li>Production support and site reliability</li>
+        <li>Production support and <a href="https://sre.google/workbook/table-of-contents/">site reliability</a></li>
         <li>Monitoring and observability</li>
         <li>Building and leading teams across regions</li>
       </ul>
       <ul>
-        <li>Trading systems and FIX connectivity</li>
-        <li>KDB, Python, SQL, Unix</li>
-        <li>ITIL, Agile and DevOps practice</li>
-        <li>Building and running my own web apps</li>
+        <li>Trading systems and <a href="https://www.fixtrading.org">FIX</a> connectivity</li>
+        <li><a href="https://kx.com/products/kdb/">KDB</a>, <a href="https://www.python.org">Python</a>, SQL, <a href="https://www.unix.org">Unix</a></li>
+        <li><a href="https://www.peoplecert.org/Frameworks-Professionals/ITIL-framework">ITIL</a>, <a href="https://agilemanifesto.org">Agile</a> and <a href="https://www.devopsinstitute.com">DevOps</a> practice</li>
+        <li><a href="https://joelmharvey.com/#projects">Building and running my own web apps</a></li>
       </ul>
     </div>
 
@@ -167,7 +170,7 @@
     </ul>
 
     <h2>Languages and interests</h2>
-    <p>English. Studying Japanese (JLPT N5), Italian and Spanish. Meditation, writing, and building
+    <p>English. Studying Japanese (JLPT N4), Italian and Spanish. Meditation, writing, and building
       small tools for learning and everyday life.</p>
   </main>
 </body>

@@ -245,7 +245,7 @@ await t('the picture turns to night as the sun goes down in Tokyo', async () => 
   const { page, ctx } = await open('/');
   const alt = await page.evaluate(() => [window.sunAltitude(new Date('2026-12-30T03:00:00Z'), 35.6762, 139.6503), window.sunAltitude(new Date('2026-12-30T07:45:00Z'), 35.6762, 139.6503)]);
   await ctx.close();
-  const ok = out.day.op === 0 && out.day.src === null && !out.day.night && out.night.op === 1 && out.night.src === '/research/assets/tokyo-night.webp' && out.night.night && out.night.loaded === 1536
+  const ok = out.day.op === 0 && out.day.src === null && !out.day.night && out.night.op === 1 && out.night.src === '/research/assets/tokyo-night.webp?v=20261231b' && out.night.night && out.night.loaded === 1536
     && out.day.errs === 0 && out.night.errs === 0 && alt[0] > 29 && alt[0] < 33 && alt[1] < 0 && alt[1] > -3;
   return ok || JSON.stringify({ out, alt });
 });
@@ -269,7 +269,8 @@ await t('a Chuo line train crosses the bridge, behind the girders, as often as t
   const { page, ctx, errs } = await open('/?train=demo');
   await page.setViewportSize({ width: 1440, height: 900 });
   // Wait for a pass to be well under way, then look for train pixels on the canvas.
-  await page.waitForFunction(() => { const p = window.trainPassNow && window.trainPassNow(); return p && p.f > 0.35 && p.f < 0.65; }, null, { timeout: 30000 });
+  // The canvas is sized on its first draw, once the train pictures have loaded.
+  await page.waitForFunction(() => { const p = window.trainPassNow && window.trainPassNow(); const c = document.querySelector('canvas.train'); return c && c.width !== 300 && p && p.f > 0.35 && p.f < 0.65; }, null, { timeout: 45000 });
   await page.waitForTimeout(250);
   const r = await page.evaluate(() => {
     const c = document.querySelector('canvas.train'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;

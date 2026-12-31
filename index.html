@@ -11,7 +11,7 @@
   <meta property="og:title" content="Joel Harvey · Technology leader in Tokyo">
   <meta property="og:image" content="https://joelmharvey.com/research/assets/tokyo.webp">
   <meta property="og:description" content="Trading systems, independent software and psychology research.">
-  <link rel="stylesheet" href="/research/assets/portfolio.css?v=20261231e">
+  <link rel="stylesheet" href="/research/assets/portfolio.css?v=20261231f">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -122,6 +122,24 @@
         </div>
       </section>
         </section>
+      </div>
+      <!-- What Joel is playing on Spotify: /spotify.json, written by the showcase
+           service (JoelMHarvey/projects infra/apps/showcase/spotify.py). Hidden
+           until it answers with a track. -->
+      <div id="music" hidden>
+        <h2 id="m-label">Now playing</h2>
+        <div class="mnow">
+          <img id="m-art" alt="" width="44" height="44" decoding="async" hidden>
+          <div class="mtext">
+            <a id="m-link" rel="noopener"><b id="m-title"></b></a>
+            <span id="m-artists"></span>
+          </div>
+          <span class="eq" id="m-eq" aria-hidden="true" hidden><i></i><i></i><i></i></span>
+        </div>
+        <details id="m-recent">
+          <summary>Recently played</summary>
+          <ol id="m-list"></ol>
+        </details>
       </div>
       <div id="extras" hidden><h2>More projects</h2><div id="extra"></div></div>
     </div>
@@ -349,6 +367,65 @@
         window.addEventListener('resize', function () { draw(0); });
         window.addEventListener('skychange', function () { draw(0); });
       } else requestAnimationFrame(loop);
+    })();
+
+    // Now playing on Spotify, from /spotify.json (see the #music comment above).
+    (function () {
+      var box = document.getElementById('music');
+      if (!box || !window.fetch) return;
+      var $ = function (id) { return document.getElementById(id); };
+      var ok = function (u, host) { return typeof u === 'string' && u.indexOf('https://' + host + '/') === 0 ? u : null; };
+      function ago(iso) {
+        var t = Date.parse(iso); if (!(t > 0)) return '';
+        var m = Math.round((Date.now() - t) / 60000);
+        if (m < 1) return 'just now';
+        if (m < 60) return m + ' min ago';
+        if (m < 24 * 60) return Math.round(m / 60) + ' h ago';
+        return new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Tokyo' });
+      }
+      function link(a, url) { if (url) { a.href = url; a.target = '_blank'; } else { a.removeAttribute('href'); a.removeAttribute('target'); } }
+      function show(d) {
+        var n = d && d.now;
+        if (!n || typeof n.title !== 'string' || !n.title) { box.hidden = true; return; }
+        // A file that has not been refreshed for a while means the service is
+        // not reporting: call it last played rather than now.
+        var live = n.playing === true && d.at > 0 && Date.now() / 1000 - d.at < 300;
+        $('m-label').textContent = live ? 'Now playing' : 'Last played';
+        $('m-title').textContent = n.title;
+        $('m-artists').textContent = (n.artists || '') + (!live && n.played_at ? ' \u00b7 ' + ago(n.played_at) : '');
+        link($('m-link'), ok(n.url, 'open.spotify.com'));
+        var art = ok(n.art, 'i.scdn.co'), img = $('m-art');
+        if (art) { if (img.getAttribute('src') !== art) img.src = art; img.hidden = false; } else img.hidden = true;
+        $('m-eq').hidden = !live;
+        var rows = (Array.isArray(d.recent) ? d.recent : []).filter(function (t) { return t && typeof t.title === 'string' && t.title; }).slice(0, 20);
+        var list = $('m-list');
+        list.textContent = '';
+        rows.forEach(function (t) {
+          var li = document.createElement('li'), a = document.createElement('a'), b = document.createElement('b');
+          var s = document.createElement('span'), w = document.createElement('time'), txt = document.createElement('div');
+          var cover = ok(t.art, 'i.scdn.co');
+          if (cover) { var im = document.createElement('img'); im.src = cover; im.alt = ''; im.width = 32; im.height = 32; im.loading = 'lazy'; li.appendChild(im); }
+          b.textContent = t.title; a.appendChild(b); a.rel = 'noopener'; link(a, ok(t.url, 'open.spotify.com'));
+          s.textContent = t.artists || '';
+          w.textContent = ago(t.played_at); if (t.played_at) w.dateTime = t.played_at;
+          txt.appendChild(a); txt.appendChild(s);
+          li.appendChild(txt); li.appendChild(w); list.appendChild(li);
+        });
+        $('m-recent').hidden = !rows.length;
+        box.hidden = false;
+      }
+      function load() {
+        fetch('/spotify.json', { cache: 'no-store', credentials: 'omit' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(show, function () {});
+      }
+      // The recent plays close with Escape or a click anywhere else.
+      var rec = $('m-recent');
+      document.addEventListener('click', function (e) { if (rec.open && !rec.contains(e.target)) rec.open = false; });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && rec.open) { rec.open = false; rec.querySelector('summary').focus(); } });
+      window.musicShow = show; // for the tests
+      load();
+      setInterval(function () { if (!document.hidden) load(); }, 30000);
     })();
 
     // A Chuo line train crosses the bridge now and then, as often as the Chuo Rapid runs

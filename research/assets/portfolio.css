@@ -227,3 +227,44 @@ a.kchar:hover {color:var(--red)}
 
 /* The moving Memoji (a still one for reduced motion) sits in a picture element. */
 .mark picture {display:block}
+/* Now playing on Spotify, above More projects. */
+#music {position:relative;display:flex;align-items:center;gap:1.45rem;margin-top:1.35rem;border-top:1px solid var(--line);padding-top:1.1rem}
+#music+#extras {margin-top:1.1rem}
+#music h2,#extras h2 {min-width:8.6rem}
+#music h2 {flex-shrink:0;font:600 .72rem/1.35 "Helvetica Neue",Arial,sans-serif;letter-spacing:.092em;text-transform:uppercase;color:var(--muted)}
+.mnow {display:flex;align-items:center;gap:.8rem;min-width:0}
+#m-art {flex:none;border-radius:4px;box-shadow:0 1px 4px #12273b2e}
+.mtext {display:flex;flex-direction:column;min-width:0}
+#m-link {text-decoration:none}
+#m-link[href]:hover b {text-decoration:underline}
+#m-title {font:normal 1.08rem/1.25 var(--serif);letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#m-artists {color:var(--muted);font-size:.86rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eq {flex:none;display:inline-flex;align-items:flex-end;gap:2px;height:14px}
+.eq i {width:3px;height:40%;background:var(--red);border-radius:1px;animation:eq 1s ease-in-out infinite alternate}
+.eq i:nth-child(2) {animation-delay:-.4s}
+.eq i:nth-child(3) {animation-delay:-.7s}
+@keyframes eq {from {height:25%} to {height:100%}}
+@media(prefers-reduced-motion:reduce) {.eq i {animation:none} .eq i:nth-child(2) {height:80%} .eq i:nth-child(3) {height:55%}}
+#m-recent {position:relative;margin-left:auto;flex:none}
+#m-recent summary {list-style:none;cursor:pointer;font-size:.875rem;text-decoration:underline;text-underline-offset:.23em;text-decoration-thickness:1px;white-space:nowrap}
+#m-recent summary::-webkit-details-marker {display:none}
+#m-recent summary:after {content:" \25BE";display:inline-block;text-decoration:none;margin-left:.15rem}
+#m-recent[open] summary:after {content:" \25B4"}
+#m-recent summary:hover {color:#a8321c}
+#m-recent summary:focus-visible {outline:3px solid #c34d2c;outline-offset:3px}
+#m-list {position:absolute;right:0;top:calc(100% + .5rem);z-index:6;width:min(25rem,88vw);max-height:min(24rem,70vh);overflow:auto;margin:0;padding:.35rem;list-style:none;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px #12273b24}
+#m-list li {display:flex;align-items:center;gap:.65rem;padding:.42rem .45rem}
+#m-list li+li {border-top:1px solid #ecebe4}
+#m-list img {flex:none;border-radius:3px}
+#m-list div {flex:1;display:flex;flex-direction:column;min-width:0}
+#m-list a {text-decoration:none}
+#m-list a[href]:hover b {text-decoration:underline}
+#m-list b {font-size:.9rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#m-list span {color:var(--muted);font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#m-list time {flex:none;color:var(--muted);font-size:.76rem;font-variant-numeric:tabular-nums}
+@media(max-width:760px) {
+  #music {flex-wrap:wrap;gap:.55rem .9rem;margin-top:1rem;padding-top:.8rem}
+  #music h2 {width:100%;min-width:0}
+  .mnow {flex:1}
+  #m-list {right:auto;left:auto;right:0}
+}

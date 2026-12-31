@@ -232,12 +232,12 @@ await t('the AirGap box shows a different kind each day, and rolls through the o
   const picks = [p('curiosity', 'curiosity', 'CRISPR'), p('journal', 'blog', 'Prep'), p('quest', 'side-quests', 'Knit'), p('course', 'courses', 'Knots'), { kind: 'course', title: 'Trap', url: 'https://evil.example/courses/x' }];
   const live = { apps: [], today: { date: '2027-01-03', airgap: picks[0], picks, quests: [p('quest', 'side-quests', 'Old')] } };
   const { page, ctx, errs } = await open('/', { live });
+  const label = await page.textContent('#t-airgap .tlabel span');
   const seen = [];
   for (let i = 0; i < 5; i++) {
     seen.push(await page.evaluate(() => document.getElementById('t-airgap-kind').textContent + ': ' + document.getElementById('t-airgap-title').textContent));
     await page.click('#t-airgap-next');
   }
-  const label = await page.textContent('#t-airgap .tlabel span');
   await ctx.close();
   const want = ['Did you know?: CRISPR', 'Journal: Prep', 'Side quest: Knit', 'Free course: Knots', 'Did you know?: CRISPR'];
   return (JSON.stringify(seen) === JSON.stringify(want) && label === 'Did you know? from AirGap' && errs.length === 0) || JSON.stringify({ seen, label, errs });

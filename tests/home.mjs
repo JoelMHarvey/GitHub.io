@@ -21,7 +21,7 @@ const t = async (name, fn) => {
   catch (e) { fails.push(`${name}: threw ${e.message}`); }
 };
 
-async function open(path, { live, state, unlocked, news, mine } = {}) {
+async function open(path, { live, state, unlocked, news, mine, music } = {}) {
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
   const errs = [];
@@ -44,6 +44,10 @@ async function open(path, { live, state, unlocked, news, mine } = {}) {
   await page.route('**/api.open-meteo.com/**', (r) => r.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'application/json', body: JSON.stringify({ current: { temperature_2m: 8.4, weather_code: 2, is_day: 1 }, daily: { temperature_2m_max: [11.2], temperature_2m_min: [2.6], precipitation_probability_max: [30] } }) }));
   await page.route('**/api.frankfurter.dev/**', (r) => r.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'application/json', body: JSON.stringify({ amount: 1, base: 'USD', date: '2026-12-29', rates: { GBP: 0.8, JPY: 156.2, NZD: 1.75 } }) }));
   await page.route('**/today.json', (r) => r.fulfill({status:200,headers:{'Access-Control-Allow-Origin':'*'},contentType:'application/json',body:JSON.stringify({day:new Date(Date.now()+32400000).toISOString().slice(0,10),title:'Dictionary <i>text</i>',body:'An open door.'})}));
+  await page.route('**/spotify.json', (r) => music
+    ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(music) })
+    : r.fulfill({ status: 404, body: '' }));
+  await page.route('**/i.scdn.co/**', (r) => r.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64') }));
   await page.route('**/showcase.json', (r) => live
     ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(live) })
     : r.fulfill({ status: 404, body: '' }));
@@ -359,6 +363,39 @@ await t('the latest blog post shows under today, with only a joelmharvey.com lin
   return (title === 'A <b>long</b> title about things I am reading this week' && href === 'https://blog.joelmharvey.com/reading-list'
     && when === '· 30 Dec' && hidden && errs.length === 0)
     || `title=${title} href=${href} when=${when} badHidden=${hidden} errors=${errs}`;
+});
+
+await t('the Spotify song shows above More projects, with recent plays a click away', async () => {
+  const none = await open('/');
+  const hidden = await none.page.$eval('#music', (e) => e.hidden);
+  await none.ctx.close();
+  const now = Math.floor(Date.now() / 1000);
+  const T = (title, extra) => ({ title, artists: 'Miles Davis', album: 'Kind of Blue', url: 'https://open.spotify.com/track/' + title.length, art: 'https://i.scdn.co/image/a', ...extra });
+  const music = { at: now, now: { ...T('Blue in Green'), playing: true },
+    recent: [{ ...T('So What'), played_at: new Date(Date.now() - 600000).toISOString() },
+             { ...T('<b>Freddie</b>', { url: 'javascript:alert(1)', art: 'https://evil.example/x.png' }), played_at: new Date(Date.now() - 7200000).toISOString() }] };
+  const { page, ctx, errs } = await open('/', { music });
+  await page.waitForSelector('#music:not([hidden])');
+  const before = await page.evaluate(() => ({
+    label: document.getElementById('m-label').textContent, title: document.getElementById('m-title').textContent,
+    artists: document.getElementById('m-artists').textContent, href: document.getElementById('m-link').getAttribute('href'),
+    eq: !document.getElementById('m-eq').hidden, aboveExtras: document.getElementById('music').nextElementSibling.id === 'extras',
+    listShown: document.getElementById('m-list').offsetParent !== null }));
+  await page.click('#m-recent summary');
+  const rows = await page.$$eval('#m-list li', (lis) => lis.map((li) => ({ t: li.querySelector('b').textContent, href: li.querySelector('a').getAttribute('href'),
+    img: (li.querySelector('img') || {}).src || null, when: li.querySelector('time').textContent, html: li.querySelector('b').innerHTML })));
+  const open1 = await page.$eval('#m-list', (e) => e.offsetParent !== null);
+  await page.keyboard.press('Escape');
+  const closed = await page.$eval('#m-recent', (e) => !e.open);
+  await page.evaluate((m) => window.musicShow({ ...m, at: m.at - 3600 }), music);
+  const stale = await page.$eval('#m-label', (e) => e.textContent);
+  await ctx.close();
+  const ok = hidden && before.label === 'Now playing' && before.title === 'Blue in Green' && before.artists === 'Miles Davis'
+    && before.href === 'https://open.spotify.com/track/13' && before.eq && before.aboveExtras && !before.listShown
+    && rows.length === 2 && rows[0].t === 'So What' && rows[0].when === '10 min ago' && rows[0].img === 'https://i.scdn.co/image/a'
+    && rows[1].href === null && rows[1].img === null && rows[1].html === '&lt;b&gt;Freddie&lt;/b&gt;' && rows[1].when === '2 h ago'
+    && open1 && closed && stale === 'Last played' && errs.length === 0;
+  return ok || JSON.stringify({ hidden, before, rows, open1, closed, stale, errs });
 });
 
 await t('the lost-phone link goes to found.joelmharvey.com', async () => {

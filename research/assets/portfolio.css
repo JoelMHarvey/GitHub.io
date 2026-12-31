@@ -224,3 +224,6 @@ canvas.skyline.train {pointer-events:none}
 
 a.kchar {color:inherit;text-decoration:none}
 a.kchar:hover {color:var(--red)}
+
+/* The moving Memoji (a still one for reduced motion) sits in a picture element. */
+.mark picture {display:block}

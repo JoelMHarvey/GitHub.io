@@ -353,6 +353,16 @@ await t('the lost-phone link goes to found.joelmharvey.com', async () => {
   return href === 'https://found.joelmharvey.com' || `href=${href}`;
 });
 
+await t('with reduced motion the Memoji stays still', async () => {
+  const ctx = await browser.newContext({ reducedMotion: 'reduce' });
+  const page = await ctx.newPage();
+  await page.goto(BASE + '/');
+  await page.waitForFunction(() => document.querySelector('.mast .avatar').complete);
+  const r = await page.evaluate(() => { const a = document.querySelector('.mast .avatar'); return { src: a.currentSrc, w: a.naturalWidth }; });
+  await ctx.close();
+  return (/joel\.webp$/.test(r.src) && r.w === 192) || JSON.stringify(r);
+});
+
 await t('the portfolio introduction, artwork and featured work fit phone and desktop', async () => {
   const { page, ctx, errs } = await open('/');
   for (const width of [320, 390, 820, 1440]) {
@@ -362,7 +372,7 @@ await t('the portfolio introduction, artwork and featured work fit phone and des
       return img.complete && img.naturalWidth > 0 && document.documentElement.scrollWidth <= innerWidth
         && document.querySelector('h1').textContent.includes('Joel Harvey')
         && document.querySelector('.primary').pathname === '/cv/'
-        && document.querySelector('.mast .avatar').naturalWidth === 192
+        && /joel-moving\.webp$/.test(document.querySelector('.mast .avatar').currentSrc) && document.querySelector('.mast .avatar').naturalWidth === 144
         && document.querySelector('.mast .avatar').getBoundingClientRect().width >= 40
         && (!matchMedia('(min-width: 1100px)').matches || ['#featured-title','#research-title','#daily-title']
           .every(sel => document.querySelector(sel).getBoundingClientRect().bottom < innerHeight));

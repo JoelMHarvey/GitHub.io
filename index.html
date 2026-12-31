@@ -11,7 +11,7 @@
   <meta property="og:title" content="Joel Harvey · Technology leader in Tokyo">
   <meta property="og:image" content="https://joelmharvey.com/research/assets/tokyo.webp">
   <meta property="og:description" content="Trading systems, independent software and psychology research.">
-  <link rel="stylesheet" href="/research/assets/portfolio.css?v=20261231b">
+  <link rel="stylesheet" href="/research/assets/portfolio.css?v=20261231c">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -100,7 +100,7 @@
             </span>
           </div>
           <div class="krow">
-            <span class="kchar" id="t-kanji-char" lang="ja"></span>
+            <a class="kchar" id="t-kanji-char" lang="ja" href="https://kanji.joelmharvey.com/"></a>
             <div><b id="t-kanji-reading" lang="ja"></b><p class="ttext" id="t-kanji-meaning"></p></div>
           </div>
           <p class="kex" id="t-kanji-ex" lang="ja"></p>
@@ -584,6 +584,7 @@
       var $ = function (id) { return document.getElementById(id); };
       kanjiOffset = offset;
       $('t-kanji-char').textContent = k.kanji;
+      $('t-kanji-char').href = 'https://kanji.joelmharvey.com/' + encodeURIComponent(k.kanji);
       $('t-kanji-reading').textContent = k.reading || '';
       $('t-kanji-meaning').textContent = k.meaning || '';
       $('t-kanji-level').textContent = k.level ? '· JLPT ' + k.level : '';

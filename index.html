@@ -107,10 +107,10 @@
           <p class="kex" id="t-kanji-ex" lang="ja"></p>
         </div>
         <div class="tbox" id="t-airgap" hidden>
-          <div class="tlabel"><span>Side quest from <a href="https://www.airgap.life">AirGap</a></span> <span id="t-airgap-pos"></span>
+          <div class="tlabel"><span><span id="t-airgap-kind">Side quest</span> from <a href="https://www.airgap.life">AirGap</a></span> <span id="t-airgap-pos"></span>
             <span class="knav" id="t-airgap-nav" hidden>
-              <button type="button" id="t-airgap-prev" aria-label="Previous side quest">‹</button>
-              <button type="button" id="t-airgap-next" aria-label="Next side quest">›</button>
+              <button type="button" id="t-airgap-prev" aria-label="Previous from AirGap">‹</button>
+              <button type="button" id="t-airgap-next" aria-label="Next from AirGap">›</button>
             </span>
           </div>
           <a class="ttitle" id="t-airgap-link" href="#" rel="noopener"><b id="t-airgap-title"></b></a>
@@ -770,6 +770,8 @@
         if (Math.abs(dx) > 40) rollKanji(dx < 0 ? 1 : -1);
       }, { passive: true });
     })();
+    // The AirGap box takes a different kind each day (the showcase service picks it).
+    var AIRGAP_KINDS = { quest: 'Side quest', course: 'Free course', curiosity: 'Did you know?', journal: 'Journal' };
     var quests = [], questAt = 0;
     function showQuest(i) {
       var n = quests.length, q = quests[((i % n) + n) % n];
@@ -778,6 +780,7 @@
       document.getElementById('t-airgap-link').href = u.href;
       document.getElementById('t-airgap-title').textContent = q.title;
       document.getElementById('t-airgap-text').textContent = q.text || '';
+      document.getElementById('t-airgap-kind').textContent = AIRGAP_KINDS[q.kind] || AIRGAP_KINDS.quest;
       document.getElementById('t-airgap-pos').textContent = questAt ? '· ' + (questAt + 1) + ' of ' + n : '';
     }
     document.getElementById('t-airgap-prev').addEventListener('click', function () { if (quests.length) showQuest(questAt - 1); });
@@ -802,9 +805,11 @@
         showKanji(t.kanji, 0);
         $('t-kanji').hidden = false; any = true;
       }
-      // Today's side quest first, then AirGap's newest, for ‹ › to roll through.
+      // Today's pick first, then the others taking turns by kind, for ‹ › to roll
+      // through. A list from before the daily kinds has side quests only.
       var bare = function (u) { return String(u).split('?')[0]; };
-      quests = [t.airgap].concat(t.quests || []).filter(function (q, i, all) {
+      var list = Array.isArray(t.picks) && t.picks.length ? t.picks : [t.airgap].concat(t.quests || []);
+      quests = list.filter(function (q, i, all) {
         if (!q || !q.title || !safe(q.url, 'airgap.life')) return false;
         return all.findIndex(function (o) { return o && bare(o.url) === bare(q.url); }) === i;
       });

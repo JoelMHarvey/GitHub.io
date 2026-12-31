@@ -188,10 +188,13 @@ await t('the kanji box rolls back and forth through the daily kanji, and back to
   await page.click('#t-kanji-today');
   const again = await char();
   const label = await page.textContent('#t-kanji-when');
+  // "Kanji" in the label is the link to kanji.joelmharvey.com, on every day rolled to.
+  const link = await page.getAttribute('#t-kanji-when a#t-kanji-link', 'href');
+  const linkText = await page.textContent('#t-kanji-link');
   await ctx.close();
   return (first === at(0).kanji && /^Kanji for \d+ \w+$/.test(when) && todayShown && back === at(-1).kanji
-    && again === at(0).kanji && label === 'Kanji of the day' && errs.length === 0)
-    || `first=${first} when=${when} todayBtn=${todayShown} back=${back} again=${again} label=${label} errors=${errs}`;
+    && again === at(0).kanji && label === 'Kanji of the day' && link === 'https://kanji.joelmharvey.com/' && linkText === 'Kanji' && errs.length === 0)
+    || `first=${first} when=${when} todayBtn=${todayShown} back=${back} again=${again} label=${label} link=${link} errors=${errs}`;
 });
 
 await t('the side quest box rolls through AirGap\'s newest quests, with only airgap.life links', async () => {

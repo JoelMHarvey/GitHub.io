@@ -11,7 +11,7 @@
   <meta property="og:title" content="Joel Harvey · Technology leader in Tokyo">
   <meta property="og:image" content="https://joelmharvey.com/research/assets/tokyo.webp">
   <meta property="og:description" content="Trading systems, independent software and psychology research.">
-  <link rel="stylesheet" href="/research/assets/portfolio.css?v=20261231f">
+  <link rel="stylesheet" href="/research/assets/portfolio.css?v=20261231g">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -60,11 +60,11 @@
         <section aria-labelledby="featured-title">
           <div class="row"><h2 id="featured-title">Projects<span>.</span></h2><a class="more" href="#projects">View all <span id="count"></span></a></div>
       <div class="features">
-        <a href="https://www.airgap.life" data-feature="airgap"><div class="art forest"></div><div><h3>Airgap</h3>
+        <a href="https://www.airgap.life" data-feature="airgap"><div class="art" data-pic="airgap"></div><div><h3>Airgap</h3>
           <p>Practical courses to take offline</p></div></a>
-        <a href="https://nihongo.joelmharvey.com" data-feature="nihongo" rel="nofollow"><div class="art town"></div><div><h3>Nihongo</h3>
+        <a href="https://nihongo.joelmharvey.com" data-feature="nihongo" rel="nofollow"><div class="art" data-pic="nihongo"></div><div><h3>Nihongo</h3>
           <p>Japanese practice through games</p></div></a>
-        <a href="https://morse.joelmharvey.com" data-feature="morse"><div class="art sea"></div><div><h3>Morse Map</h3>
+        <a href="https://morse.joelmharvey.com" data-feature="morse"><div class="art" data-pic="morse"></div><div><h3>Morse Map</h3>
           <p>Learn Morse by sight and sound</p></div></a>
       </div>
           <div id="feature-fallback" hidden><a href="/tokyo/">Tokyo Today</a> · <a href="/italian/">Forza Italiano!</a></div>
@@ -149,12 +149,12 @@
       <div class="group">
         <h3>Learning &amp; everyday</h3>
     <div class="links" data-section="daily">
-      <a href="/tokyo/">
+      <a href="/tokyo/" data-pic="tokyo">
         <div class="ico">🗼</div>
         <div><b>Tokyo Today</b>
         <span>Weather, forecast and the morning's headlines — 日本語 and English.</span></div>
       </a>
-      <a href="/italian/">
+      <a href="/italian/" data-pic="italian">
         <div class="ico">🇮🇹</div>
         <div><b>Forza Italiano!</b>
         <span>A1 &amp; A2 Italian grammar drills — beat the clock, keep the streak.</span></div>
@@ -217,7 +217,7 @@
       <div class="group">
         <h3>Writing &amp; research</h3>
     <div class="links" data-section="research">
-      <a href="/research/">
+      <a href="/research/" data-pic="research">
         <div class="ico" aria-hidden="true">📖</div>
         <div><b>Research journal</b>
         <span>Plain-English articles and evidence on mental health, psychology and patient safety.</span></div>
@@ -650,6 +650,7 @@
 
     // Match the selection to public links, including the no-service fallback.
     function refreshSelection() {
+      document.querySelectorAll('.links .ico').forEach(ico => ico.setAttribute('aria-hidden', 'true'));
       const links = Array.from(document.querySelectorAll('.links a[data-app]'));
       document.querySelectorAll('[data-feature]').forEach(card => {
         const match = links.find(a => a.hostname === card.hostname ||
@@ -670,7 +671,13 @@
         const shortcut = document.createElement('a');
         shortcut.href = a.href;
         shortcut.rel = a.rel;
-        shortcut.textContent = a.querySelector('b').textContent;
+        // The picture belongs to the slug (portfolio.css); the icon stands in for one not drawn yet.
+        const pic = document.createElement('i');
+        pic.className = 'pic';
+        pic.setAttribute('aria-hidden', 'true');
+        pic.dataset.pic = a.dataset.pic || a.dataset.app;
+        pic.textContent = a.querySelector('.ico').textContent;
+        shortcut.append(pic, a.querySelector('b').textContent);
         shortcut.title = a.querySelector('span').textContent;
         extra.appendChild(shortcut);
       }

@@ -57,9 +57,7 @@ h1 {font-size:clamp(3.8rem,5.85vw,5.5rem);line-height:1;margin:0 0 .075em -.03em
 .features a,.papers a {display:flex;min-height:4.6rem;align-items:center;padding:.55rem 0;gap:.9rem}
 .features a+a,.papers a+a,.today .tbox:not([hidden])~.tbox:not([hidden]) {border-top:1px solid var(--line)}
 .art {flex:none;width:clamp(76px,7.55vw,108px);aspect-ratio:1.82;border-radius:5px;position:relative;overflow:hidden}
-.art:before {content:"";position:absolute;inset:0;background:url(projects.webp) center center / auto 304%}
-.forest:before {background-position:30% top}
-.sea:before {background-position:center bottom}
+.art,.pic {background:#ece8dc var(--thumb,none) center / cover}
 .features h3,.papers a,.jobs h3 {font-size:clamp(1.24rem,1.6vw,1.45rem);letter-spacing:-.025em}
 .features p {font-size:.9rem;line-height:1.25;margin-top:.17rem}
 .features a:hover h3,.links a:hover b,#extra a:hover {text-decoration:underline}
@@ -82,14 +80,15 @@ h1 {font-size:clamp(3.8rem,5.85vw,5.5rem);line-height:1;margin:0 0 .075em -.03em
 .ttitle {text-decoration:none}
 #extras {margin-top:1.35rem;border-top:1px solid var(--line);padding-top:1.1rem;gap:1.45rem;align-items:baseline}
 #extras h2 {flex-shrink:0;color:var(--muted)}
-#extra {flex-wrap:wrap;gap:.55rem 1.4rem}
-#extra a {font-size:.915rem;font-weight:500}
+#extra {display:grid;grid-template-columns:repeat(auto-fill,minmax(12.5rem,1fr));gap:.7rem 1.2rem;flex:1}
+#extra a {font-size:.915rem;font-weight:500;display:flex;align-items:center;gap:.6rem}
+.pic {flex:none;width:3.4rem;aspect-ratio:1.77;border-radius:4px;display:grid;place-items:center;font:normal var(--icon,1.05rem)/1 sans-serif}
 #projects .row {margin-bottom:.4rem}
 .group {display:grid;grid-template-columns:10rem 1fr;border-top:1px solid var(--line);margin-top:1rem;padding-top:1rem}
 .group h3 {padding:.4rem 1rem 0 0}
 .links {display:grid;gap:1rem 1.8rem;grid-template-columns:repeat(3,minmax(0,1fr))}
 .links span {display:block;color:var(--muted);margin-top:.2rem;font-size:.95rem;overflow-wrap:anywhere}
-.links .ico {display:none}
+.links .ico {aspect-ratio:1.9;border-radius:6px;margin-bottom:.6rem;background:#ece8dc var(--pic,none) center / cover;display:grid;place-items:center;font-size:var(--icon,2.6rem);line-height:1}
 .split {display:grid;grid-template-columns:.8fr 1.2fr;gap:7%;padding:.4rem 0 1rem}
 .split p {margin-top:.65rem}
 .jobs h3 {display:flex;gap:.4rem 1rem;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
@@ -179,6 +178,12 @@ h1 {font-size:clamp(3.8rem,5.85vw,5.5rem);line-height:1;margin:0 0 .075em -.03em
   .actions {margin-top:.9rem;gap:1.15rem}
   .primary {padding:.6rem .8rem}
   .links,.today {grid-template-columns:1fr;gap:.6rem}
+  .links {gap:1rem}
+  .links a {display:flex;gap:.85rem}
+  .links .ico {flex:none;width:6.2rem;align-self:flex-start;margin:.2rem 0 0;background-image:var(--thumb,none);font-size:var(--icon,1.6rem)}
+  #extra {grid-template-columns:1fr 1fr;gap:.7rem}
+  .pic {width:2.9rem}
+  #extra a {font-size:.86rem;gap:.5rem;line-height:1.2}
   .today .tbox:not([hidden])~.tbox:not([hidden]) {border-top:1px solid var(--line)}
   .foot span {margin-right:0}
   .foot {justify-content:space-between}
@@ -268,3 +273,22 @@ a.kchar:hover {color:var(--red)}
   .mnow {flex:1}
   #m-list {right:auto;left:auto;right:0}
 }
+/* A picture for each project, by its slug in the registry: projects/<name>.webp for the
+   directory, <name>-s.webp for the small ones. --icon:0 hides the emoji a project without
+   a picture shows instead. */
+[data-app="airgap"],[data-pic="airgap"] {--icon:0;--pic:url(/research/assets/projects/airgap.webp);--thumb:url(/research/assets/projects/airgap-s.webp)}
+[data-app="nihongo"],[data-pic="nihongo"] {--icon:0;--pic:url(/research/assets/projects/nihongo.webp);--thumb:url(/research/assets/projects/nihongo-s.webp)}
+[data-app="morse"],[data-pic="morse"] {--icon:0;--pic:url(/research/assets/projects/morse.webp);--thumb:url(/research/assets/projects/morse-s.webp)}
+[data-app="tokyo"],[data-pic="tokyo"] {--icon:0;--pic:url(/research/assets/projects/tokyo.webp);--thumb:url(/research/assets/projects/tokyo-s.webp)}
+[data-app="italian"],[data-pic="italian"] {--icon:0;--pic:url(/research/assets/projects/italian.webp);--thumb:url(/research/assets/projects/italian-s.webp)}
+[data-app="eigo"],[data-pic="eigo"] {--icon:0;--pic:url(/research/assets/projects/eigo.webp);--thumb:url(/research/assets/projects/eigo-s.webp)}
+[data-app="adata"],[data-pic="adata"] {--icon:0;--pic:url(/research/assets/projects/adata.webp);--thumb:url(/research/assets/projects/adata-s.webp)}
+[data-app="4lang"],[data-pic="4lang"] {--icon:0;--pic:url(/research/assets/projects/4lang.webp);--thumb:url(/research/assets/projects/4lang-s.webp)}
+[data-app="breath"],[data-pic="breath"] {--icon:0;--pic:url(/research/assets/projects/breath.webp);--thumb:url(/research/assets/projects/breath-s.webp)}
+[data-app="songswap"],[data-pic="songswap"] {--icon:0;--pic:url(/research/assets/projects/songswap.webp);--thumb:url(/research/assets/projects/songswap-s.webp)}
+[data-app="ana"],[data-pic="ana"] {--icon:0;--pic:url(/research/assets/projects/ana.webp);--thumb:url(/research/assets/projects/ana-s.webp)}
+[data-app="xe"],[data-pic="xe"] {--icon:0;--pic:url(/research/assets/projects/xe.webp);--thumb:url(/research/assets/projects/xe-s.webp)}
+[data-app="psychosecurity"],[data-pic="psychosecurity"] {--icon:0;--pic:url(/research/assets/projects/psychosecurity.webp);--thumb:url(/research/assets/projects/psychosecurity-s.webp)}
+[data-app="mettaisbetter"],[data-pic="mettaisbetter"] {--icon:0;--pic:url(/research/assets/projects/mettaisbetter.webp);--thumb:url(/research/assets/projects/mettaisbetter-s.webp)}
+[data-app="research"],[data-pic="research"] {--icon:0;--pic:url(/research/assets/projects/research.webp);--thumb:url(/research/assets/projects/research-s.webp)}
+[data-app="quire-blog"],[data-pic="quire-blog"] {--icon:0;--pic:url(/research/assets/projects/blog.webp);--thumb:url(/research/assets/projects/blog-s.webp)}

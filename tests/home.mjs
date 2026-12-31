@@ -269,7 +269,8 @@ await t('a Chuo line train crosses the bridge, behind the girders, as often as t
   const { page, ctx, errs } = await open('/?train=demo');
   await page.setViewportSize({ width: 1440, height: 900 });
   // Wait for a pass to be well under way, then look for train pixels on the canvas.
-  await page.waitForFunction(() => { const p = window.trainPassNow && window.trainPassNow(); return p && p.f > 0.35 && p.f < 0.65; }, null, { timeout: 30000 });
+  // The canvas is sized on its first draw, once the train pictures have loaded.
+  await page.waitForFunction(() => { const p = window.trainPassNow && window.trainPassNow(); const c = document.querySelector('canvas.train'); return c && c.width !== 300 && p && p.f > 0.35 && p.f < 0.65; }, null, { timeout: 45000 });
   await page.waitForTimeout(250);
   const r = await page.evaluate(() => {
     const c = document.querySelector('canvas.train'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;

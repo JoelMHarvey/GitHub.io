@@ -147,10 +147,10 @@ await t('today shows zen, kanji and side quest as text, with only safe links', a
   const ex = await page.textContent('#t-kanji-ex');
   const airgap = await page.isHidden('#t-airgap');
   const source = await page.textContent('#t-zen-text');
-  const zenShown = await page.isVisible('#t-zen-link');
-  // The link to zen.joelmharvey.com shows on every reading, including the rolled-back ones.
+  // "Zen" in the box's label is the link to zen.joelmharvey.com, as AirGap is in its own.
+  const zenShown = await page.isVisible('#t-zen .tlabel a#t-zen-link') && (await page.textContent('#t-zen-link')) === 'Zen';
   await page.click('#t-zen-next');
-  const zenShownNext = await page.isVisible('#t-zen-link');
+  const zenShownNext = await page.isVisible('#t-zen .tlabel a#t-zen-link') && (await page.$$('#t-zen .tmore')).length === 0;
   return (zen === 'An open door.' && source === '— Dictionary <i>text</i>' && zenLink === 'https://zen.joelmharvey.com/' && zenShown && zenShownNext && kanji === '青'
     && ex === '青年（せいねん）youth' && airgap && errs.length === 0)
     || `zen=${zen} source=${source} link=${zenLink} shown=${zenShown}/${zenShownNext} kanji=${kanji} ex=${ex} airgapHidden=${airgap} errors=${errs}`;

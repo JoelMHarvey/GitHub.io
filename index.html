@@ -82,7 +82,7 @@
            in JoelMHarvey/projects). A box whose part is missing stays hidden. -->
       <section class="today" id="today" hidden aria-label="Today">
         <div class="tbox" id="t-zen" hidden>
-          <div class="tlabel"><span>Zen of the day</span> <span id="t-zen-pos"></span>
+          <div class="tlabel"><span><a id="t-zen-link" href="https://zen.joelmharvey.com/">Zen</a> of the day</span> <span id="t-zen-pos"></span>
             <span class="knav" id="t-zen-nav">
               <button type="button" id="t-zen-prev" aria-label="Previous reading">‹</button>
               <button type="button" id="t-zen-next" aria-label="Next reading">›</button>
@@ -90,7 +90,6 @@
           </div>
           <b id="t-zen-title"></b>
           <p class="ttext" id="t-zen-text"></p>
-          <a class="tmore" id="t-zen-link" href="https://zen.joelmharvey.com/" rel="noopener">More at zen.joelmharvey.com</a>
         </div>
         <div class="tbox kanji" id="t-kanji" hidden>
           <div class="tlabel"><span id="t-kanji-when">Kanji of the day</span> <span id="t-kanji-level"></span>
@@ -694,8 +693,6 @@
         var src = shortSource(title);
         el('t-zen-title').textContent = body;
         el('t-zen-text').textContent = src ? '— ' + src : '';
-        el('t-zen-link').href = 'https://zen.joelmharvey.com/';
-        el('t-zen-link').hidden = false;
         el('t-zen').hidden = el('today').hidden = false;
       }
       // ‹ › roll from today's reading through the rest of the dictionary, in its

@@ -132,6 +132,29 @@ await t('the newest headline comes first, and a reload does not type it out agai
     || `afterReload=${firstSeen.length} of ${full.length} later=${later} age=${age} errors=${errs}`;
 });
 
+await t('every project shown has its own picture, and one not drawn yet keeps its icon', async () => {
+  const drawn = ['airgap', 'nihongo', 'morse', 'eigo', 'adata', '4lang', 'breath', 'songswap', 'ana', 'xe', 'psychosecurity', 'mettaisbetter', 'quire-blog'];
+  const missing = PUBLIC.filter((s) => !drawn.includes(s));
+  const apps = CATALOGUE.apps.filter((a) => drawn.includes(a.slug)).map((a) => ({ ...a, public: true }));
+  apps.push({ ...apps[0], slug: 'not-drawn-yet', name: 'Not drawn yet', url: 'https://example.com', icon: '🧪' });
+  const { page, errs } = await open('/', { live: { apps } });
+  const look = (sel, prop) => page.$$eval(sel, (els, prop) => els.map((el) => ({
+    name: el.closest('a').textContent.trim(),
+    url: (getComputedStyle(el).getPropertyValue(prop).match(/url\("?([^")]+)/) || [])[1] || null,
+    icon: el.textContent.trim() !== '' && getComputedStyle(el).fontSize !== '0px'
+  })), prop);
+  const all = [...await look('.links .ico', 'background-image'), ...await look('#extra .pic', 'background-image'), ...await look('.art', 'background-image')];
+  const bad = [];
+  for (const p of all) {
+    if (/Not drawn yet/.test(p.name)) { if (p.url || !p.icon) bad.push(p.name); continue; }
+    const r = p.url && await page.request.get(p.url);
+    if (!r || !r.ok() || p.icon) bad.push(`${p.name.slice(0, 20)}: ${p.url}`);
+  }
+  const extra = await page.locator('#extra .pic').count();
+  return !missing.length && !bad.length && extra > 5 && all.length > 20 && errs.length === 0
+    || `missing=${missing} bad=${bad} extra=${extra} all=${all.length} errors=${errs}`;
+});
+
 await t('the dictionary works without the showcase', async () => {
   const { page } = await open('/', { live: { apps: [] } });
   return (await page.isVisible('#t-zen')) && (await page.isHidden('#t-kanji')) || 'missing dictionary';

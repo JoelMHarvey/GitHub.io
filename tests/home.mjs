@@ -658,7 +658,7 @@ await t('the résumé page loads, with no draft note left', async () => {
   const draft = !(await page.$('#draft'));
   const jobs = await page.$$eval('.job', (j) => j.length);
   const links = await page.$$eval('main a', (as) => as.map((a) => a.getAttribute('href')));
-  const want = ['https://www.morganstanley.com', 'https://sre.google/workbook/table-of-contents/', 'https://kx.com/products/kdb/', 'https://joelmharvey.com/#projects'];
+  const want = ['https://www.morganstanley.com', 'https://sre.google/workbook/table-of-contents/', 'https://kx.com/products/kdb/', 'https://joelmharvey.com/#projects', 'https://www.open.ac.uk', 'https://www.dhamma.org', '/italian/'];
   const n4 = /JLPT N4/.test(await page.textContent('main'));
   const ok = want.every((w) => links.includes(w)) && links.every((h) => /^(https:\/\/|mailto:|\/)/.test(h)) && n4;
   return draft && jobs >= 7 && ok && errs.length === 0 || `draft=${draft} jobs=${jobs} links=${links} n4=${n4} errors=${errs}`;

@@ -32,8 +32,8 @@
     .job-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 1rem; }
     .job-head b { font-weight: 600; }
     /* Links inside the experience and skills read as text, with a quiet underline. */
-    .job a, .cols a, main > p:last-of-type a { color: inherit; text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
-    .job a:hover, .cols a:hover { color: var(--accent); text-decoration-color: currentColor; }
+    .job a, .cols a, main > p:last-of-type a, main li a { color: inherit; text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+    .job a:hover, .cols a:hover, main > p:last-of-type a:hover, main li a:hover { color: var(--accent); text-decoration-color: currentColor; }
     .when { color: var(--dim); font-size: 0.9rem; white-space: nowrap; }
     .where { color: var(--mut); font-size: 0.92rem; }
     .job p { margin-top: 0.25rem; font-size: 1rem; }
@@ -165,13 +165,13 @@
 
     <h2>Education</h2>
     <ul>
-      <li>Open University: Open Degree, in progress, with modules in creative writing and psychology</li>
+      <li><a href="https://www.open.ac.uk">Open University</a>: Open Degree, in progress, with modules in creative writing and psychology</li>
       <li>A levels in English Literature and Philosophy, Cambridge Regional College</li>
     </ul>
 
     <h2>Languages and interests</h2>
-    <p>English. Studying Japanese (JLPT N4), Italian and Spanish. Meditation, writing, and building
-      small tools for learning and everyday life.</p>
+    <p>English. Studying <a href="https://nihongo.joelmharvey.com" rel="nofollow">Japanese</a> (JLPT N4), <a href="/italian/">Italian</a> and <a href="https://4lang.joelmharvey.com">Spanish</a>. <a href="https://www.dhamma.org">Meditation</a>, <a href="https://blog.joelmharvey.com">writing</a>, and building
+      <a href="/#projects">small tools for learning and everyday life</a>.</p>
   </main>
 </body>
 </html>

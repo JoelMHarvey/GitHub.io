@@ -71,10 +71,18 @@
    "server": "apps-01",
    "repo": "JoelMHarvey/fair-do",
    "visibility": "public",
-   "deploy": {
-    "name": "myownedu",
-    "route": "merge"
-   },
+   "deploy": [
+    {
+     "name": "myownedu",
+     "route": "merge",
+     "mode": "button"
+    },
+    {
+     "name": "myownedu-staging",
+     "label": "staging",
+     "route": "merge"
+    }
+   ],
    "health": "/api/health/live",
    "deep_health": "/api/health",
    "support_api": true,
@@ -115,12 +123,13 @@
    "deploy": [
     {
      "name": "myownteach",
-     "route": "merge"
+     "route": "merge",
+     "mode": "button"
     },
     {
      "name": "myownteach-staging",
      "label": "staging",
-     "route": "none"
+     "route": "merge"
     }
    ],
    "health": "/api/health/live",
@@ -195,10 +204,18 @@
    "server": "apps-01",
    "repo": "JoelMHarvey/myownmenu",
    "visibility": "public",
-   "deploy": {
-    "name": "myownmenu",
-    "route": "merge"
-   },
+   "deploy": [
+    {
+     "name": "myownmenu",
+     "route": "merge",
+     "mode": "button"
+    },
+    {
+     "name": "myownmenu-staging",
+     "label": "staging",
+     "route": "merge"
+    }
+   ],
    "health": "/api/health/live",
    "deep_health": "/api/health",
    "support_api": false,
@@ -232,10 +249,18 @@
    "server": "apps-01",
    "repo": "JoelMHarvey/myowntrader",
    "visibility": "public",
-   "deploy": {
-    "name": "myowntrader",
-    "route": "merge"
-   },
+   "deploy": [
+    {
+     "name": "myowntrader",
+     "route": "merge",
+     "mode": "button"
+    },
+    {
+     "name": "myowntrader-staging",
+     "label": "staging",
+     "route": "merge"
+    }
+   ],
    "health": "/api/health/live",
    "deep_health": "/healthz",
    "support_api": false,
@@ -507,6 +532,19 @@
    "mission_control": true
   },
   {
+   "slug": "authelia",
+   "name": "Authelia (single sign-in)",
+   "url": "https://auth.joelmharvey.com",
+   "group": "platform",
+   "tier": null,
+   "state": "live",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/projects",
+   "path": "infra/apps/authelia",
+   "visibility": "private",
+   "status": "projects"
+  },
+  {
    "slug": "lk-01",
    "name": "lk-01 (LiveKit)",
    "url": "https://lk.robinofloxley.com",
@@ -557,10 +595,18 @@
    "server": "apps-01",
    "repo": "JoelMHarvey/airgap-life",
    "visibility": "public",
-   "deploy": {
-    "name": "airgap",
-    "route": "merge"
-   },
+   "deploy": [
+    {
+     "name": "airgap",
+     "route": "merge",
+     "mode": "button"
+    },
+    {
+     "name": "airgap-staging",
+     "label": "staging",
+     "route": "merge"
+    }
+   ],
    "deep_health": "/api/health",
    "support_api": true,
    "status": "airgap-next",
@@ -697,7 +743,7 @@
    "state": "live",
    "server": "apps-01",
    "repo": "JoelMHarvey/mttx",
-   "visibility": "invite",
+   "visibility": "private",
    "deploy": {
     "name": "mttx",
     "route": "merge"
@@ -1183,7 +1229,7 @@
    "state": "live",
    "server": "apps-01",
    "repo": "JoelMHarvey/4lang",
-   "visibility": "public",
+   "visibility": "private",
    "status": "4lang",
    "kb": "small-tools",
    "deploy": {
@@ -1193,7 +1239,7 @@
    "home": {
     "section": "daily",
     "icon": "🌏",
-    "blurb": "One sentence in English, Japanese, Italian and Spanish, side by side, casual or polite. Needs an access key."
+    "blurb": "One sentence in English, Japanese, Italian and Spanish, side by side, casual or polite. Behind Joel's login."
    }
   },
   {
@@ -1263,6 +1309,46 @@
    }
   },
   {
+   "slug": "eye",
+   "name": "God's Eye View",
+   "url": "https://eye.joelmharvey.com",
+   "group": "personal",
+   "tier": null,
+   "state": "live",
+   "server": "apps-01",
+   "visibility": "private"
+  },
+  {
+   "slug": "fxbench",
+   "name": "fxbench",
+   "url": "https://fx.joelmharvey.com",
+   "group": "personal",
+   "tier": null,
+   "state": "live",
+   "server": "apps-01",
+   "visibility": "invite"
+  },
+  {
+   "slug": "kindle",
+   "name": "Kindle page",
+   "url": "https://kindle.joelmharvey.com",
+   "group": "personal",
+   "tier": null,
+   "state": "live",
+   "server": "apps-01",
+   "visibility": "public"
+  },
+  {
+   "slug": "found",
+   "name": "Found items",
+   "url": "https://found.joelmharvey.com",
+   "group": "personal",
+   "tier": null,
+   "state": "live",
+   "server": "apps-01",
+   "visibility": "public"
+  },
+  {
    "slug": "songswap",
    "name": "Song Swap",
    "url": "https://songswap.joelmharvey.com",
@@ -1301,10 +1387,51 @@
     "route": "hand"
    },
    "health": "/api/health/live",
+   "status": "together",
+   "kb": "personal-small",
    "home": {
     "section": "shin",
     "icon": "🗺️",
     "blurb": "A private journal of trips, events and milestones, month by month, with a map of the places. Needs the password."
+   }
+  },
+  {
+   "slug": "news",
+   "name": "Headlines",
+   "url": "https://news.joelmharvey.com",
+   "group": "personal",
+   "tier": null,
+   "state": "live",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/news",
+   "visibility": "private",
+   "deploy": {
+    "name": "news",
+    "route": "hand"
+   },
+   "status": "news",
+   "kb": "small-tools"
+  },
+  {
+   "slug": "kanji",
+   "name": "Kanji dictionary",
+   "url": "https://kanji.joelmharvey.com",
+   "group": "personal",
+   "tier": "C",
+   "state": "live",
+   "server": "apps-01",
+   "repo": "JoelMHarvey/kanji",
+   "visibility": "public",
+   "deploy": {
+    "name": "kanji",
+    "route": "hand"
+   },
+   "status": "kanji",
+   "kb": "small-tools",
+   "home": {
+    "section": "tools",
+    "icon": "🖌️",
+    "blurb": "Look up 10,332 kanji by character, English, kana or romaji, with readings, words and animated stroke order."
    }
   },
   {

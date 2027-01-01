@@ -7,7 +7,7 @@
  * Run:  node tests/home.mjs        (with a static server on :8901)
  */
 import { chromium } from 'playwright';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 
 const BASE = process.env.BASE || 'http://127.0.0.1:8901';
 const PUBLIC = readFileSync(new URL('../.github/registry/public.txt', import.meta.url), 'utf8')
@@ -662,6 +662,21 @@ await t('the résumé page loads, with no draft note left', async () => {
   const n4 = /JLPT N4/.test(await page.textContent('main'));
   const ok = want.every((w) => links.includes(w)) && links.every((h) => /^(https:\/\/|mailto:|\/)/.test(h)) && n4;
   return draft && jobs >= 7 && ok && errs.length === 0 || `draft=${draft} jobs=${jobs} links=${links} n4=${n4} errors=${errs}`;
+});
+
+await t('the printed résumé fits on one page of A4 or Letter, with the QR code', async () => {
+  const { page, errs } = await open('/cv/');
+  const onScreen = await page.locator('.print-qr').isVisible();
+  await page.emulateMedia({ media: 'print' });
+  const inPrint = await page.locator('.print-qr').isVisible();
+  const counts = {};
+  for (const format of ['A4', 'Letter']) {
+    const pdf = await page.pdf({ format, preferCSSPageSize: true, printBackground: true });
+    counts[format] = (pdf.toString('latin1').match(/\/Type\s*\/Page(?!s)/g) || []).length;
+    if (process.env.CV_PDF_DIR) writeFileSync(`${process.env.CV_PDF_DIR}/cv-${format}.pdf`, pdf);
+  }
+  return !onScreen && inPrint && counts.A4 === 1 && counts.Letter === 1 && errs.length === 0
+    || `onScreen=${onScreen} inPrint=${inPrint} pages=${JSON.stringify(counts)} errors=${errs}`;
 });
 
 await t('the research link is visible with a live or fallback showcase', async () => {

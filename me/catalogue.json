@@ -326,8 +326,8 @@
    "name": "Four languages",
    "url": "https://4lang.joelmharvey.com",
    "icon": "🌏",
-   "blurb": "One sentence in English, Japanese, Italian and Spanish, side by side, casual or polite. Needs an access key.",
-   "nofollow": false,
+   "blurb": "One sentence in English, Japanese, Italian and Spanish, side by side, casual or polite. Behind Joel's login.",
+   "nofollow": true,
    "public": false
   },
   {
@@ -379,6 +379,16 @@
    "blurb": "A private journal of trips, events and milestones, month by month, with a map of the places. Needs the password.",
    "nofollow": true,
    "public": false
+  },
+  {
+   "slug": "kanji",
+   "section": "tools",
+   "name": "Kanji dictionary",
+   "url": "https://kanji.joelmharvey.com",
+   "icon": "🖌️",
+   "blurb": "Look up 10,332 kanji by character, English, kana or romaji, with readings, words and animated stroke order.",
+   "nofollow": false,
+   "public": true
   }
  ]
 }

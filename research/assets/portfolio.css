@@ -195,6 +195,8 @@ h1 {font-size:clamp(3.8rem,5.85vw,5.5rem);line-height:1;margin:0 0 .075em -.03em
   .actions {gap:.85rem}
   .features a {gap:.7rem}
   .art {width:72px}
+  .pic {width:2.1rem}
+  #extra a {gap:.3rem}
 }
 /* Kanji of the day and the side quest: ‹ › to roll through the others */
 #t-kanji .tlabel,#t-airgap .tlabel,#t-zen .tlabel {display:flex;align-items:center;gap:.35rem;flex-wrap:wrap}
@@ -288,6 +290,7 @@ a.kchar:hover {color:var(--red)}
 [data-app="songswap"],[data-pic="songswap"] {--icon:0;--pic:url(/research/assets/projects/songswap.webp);--thumb:url(/research/assets/projects/songswap-s.webp)}
 [data-app="ana"],[data-pic="ana"] {--icon:0;--pic:url(/research/assets/projects/ana.webp);--thumb:url(/research/assets/projects/ana-s.webp)}
 [data-app="xe"],[data-pic="xe"] {--icon:0;--pic:url(/research/assets/projects/xe.webp);--thumb:url(/research/assets/projects/xe-s.webp)}
+[data-app="kanji"],[data-pic="kanji"] {--icon:0;--pic:url(/research/assets/projects/kanji.webp);--thumb:url(/research/assets/projects/kanji-s.webp)}
 [data-app="psychosecurity"],[data-pic="psychosecurity"] {--icon:0;--pic:url(/research/assets/projects/psychosecurity.webp);--thumb:url(/research/assets/projects/psychosecurity-s.webp)}
 [data-app="mettaisbetter"],[data-pic="mettaisbetter"] {--icon:0;--pic:url(/research/assets/projects/mettaisbetter.webp);--thumb:url(/research/assets/projects/mettaisbetter-s.webp)}
 [data-app="research"],[data-pic="research"] {--icon:0;--pic:url(/research/assets/projects/research.webp);--thumb:url(/research/assets/projects/research-s.webp)}

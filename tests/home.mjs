@@ -133,7 +133,7 @@ await t('the newest headline comes first, and a reload does not type it out agai
 });
 
 await t('every project shown has its own picture, and one not drawn yet keeps its icon', async () => {
-  const drawn = ['airgap', 'nihongo', 'morse', 'eigo', 'adata', '4lang', 'breath', 'songswap', 'ana', 'xe', 'psychosecurity', 'mettaisbetter', 'quire-blog'];
+  const drawn = ['airgap', 'nihongo', 'morse', 'eigo', 'adata', '4lang', 'breath', 'songswap', 'ana', 'xe', 'kanji', 'psychosecurity', 'mettaisbetter', 'quire-blog'];
   const missing = PUBLIC.filter((s) => !drawn.includes(s));
   const apps = CATALOGUE.apps.filter((a) => drawn.includes(a.slug)).map((a) => ({ ...a, public: true }));
   apps.push({ ...apps[0], slug: 'not-drawn-yet', name: 'Not drawn yet', url: 'https://example.com', icon: '🧪' });

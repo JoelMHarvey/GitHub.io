@@ -15,6 +15,7 @@ eigo
 mettaisbetter
 psychosecurity
 morse
+kanji
 xe
 ana
 adata

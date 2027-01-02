@@ -11,7 +11,7 @@
   <meta property="og:title" content="Joel Harvey · Technology leader in Tokyo">
   <meta property="og:image" content="https://joelmharvey.com/research/assets/tokyo.webp">
   <meta property="og:description" content="Trading systems, independent software and psychology research.">
-  <link rel="stylesheet" href="/research/assets/portfolio.css?v=20270102c">
+  <link rel="stylesheet" href="/research/assets/portfolio.css?v=20270102d">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -41,6 +41,7 @@
       </div>
       <img class="skyline" alt="Woodblock-style view of Tokyo Tower, a railway bridge over the river and Mount Fuji at sunrise" src="/research/assets/tokyo.webp?v=20261231b" width="1536" height="1024" fetchpriority="high">
       <img class="skyline skyline-night" alt="" aria-hidden="true" data-src="/research/assets/tokyo-night.webp?v=20261231b" width="1536" height="1024" decoding="async">
+      <canvas class="skyline motion" aria-hidden="true"></canvas>
       <canvas class="skyline birds" aria-hidden="true"></canvas>
       <canvas class="skyline train" aria-hidden="true"></canvas>
       <!-- Today's weather in the sky beside Tokyo Tower: Open-Meteo, free for a
@@ -300,6 +301,136 @@
       update();
       setInterval(update, 60000);
       window.sunAltitude = sunAltitude;
+    })();
+
+    // The picture breathes a little: the clouds drift very slowly across the sun (and
+    // the moon), the water ripples gently and the pine in front sways in a light wind.
+    // Each moving part is a sprite cut from the picture, with a plate of what lies
+    // behind it (research/assets/motion/make.py), drawn at the picture's own scale.
+    // With reduced motion nothing is drawn, so the picture shows just as it is.
+    (function () {
+      var cv = document.querySelector('canvas.motion'), base = document.querySelector('.skyline'), nightImg = document.querySelector('.skyline-night');
+      if (!cv || !cv.getContext || !base) return;
+      if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var ctx = cv.getContext('2d'), IW = 1536, IH = 1024;
+      var SUN = [836, 160, 244, 288], PINE = [860, 700, 676, 324], WY = 800, WH = IH - WY;
+      var DISC = { day: [977.2, 303.3, 131], night: [977.4, 303.4, 130.4] };
+      var LOOP = 260, DRIFT = 1.4;            // the clouds' loop (picture px) and speed (px a second)
+      var SWAY = 3.2;                          // how far the pine's outer tips rise and fall (picture px)
+      var spr = { day: null, night: null }, water = {}, t0 = 0;
+      function sprites(k) {
+        if (spr[k] !== null) return spr[k] && spr[k].ready ? spr[k] : null;
+        var set = { ready: false }, names = ['clouds', 'sun-plate', 'pine', 'pine-plate'], left = names.length;
+        names.forEach(function (n) {
+          var i = new Image(); i.decoding = 'async';
+          i.onload = function () { if (--left === 0) set.ready = true; };
+          i.onerror = function () { spr[k] = false; };
+          i.src = '/research/assets/motion/' + (n === 'sun-plate' ? 'sun-' + k + '-plate' : n === 'pine-plate' ? 'pine-' + k + '-plate' : n + '-' + k) + '.webp';
+          set[n] = i;
+        });
+        spr[k] = set;
+        return null;
+      }
+      // The water, with the pine's plate laid in, so the ripples carry no tree.
+      function waterOf(k, S) {
+        if (water[k]) return water[k];
+        var img = k === 'day' ? base : nightImg;
+        if (!img || !img.complete || !img.naturalWidth || (k === 'night' && img.hasAttribute('data-src'))) return null;
+        var c = document.createElement('canvas'); c.width = IW; c.height = WH;
+        var g = c.getContext('2d');
+        g.drawImage(img, 0, WY, IW, WH, 0, 0, IW, WH);
+        g.drawImage(S['pine-plate'], PINE[0], PINE[1] - WY);
+        return (water[k] = c);
+      }
+      function pos(v, free) {
+        if (/%$/.test(v)) return free * parseFloat(v) / 100;
+        if (/px$/.test(v)) return parseFloat(v);
+        return v === 'left' || v === 'top' ? 0 : v === 'right' || v === 'bottom' ? free : free / 2;
+      }
+      function view() {
+        var w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+        if (!w || !h) return null;
+        if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+        var s = Math.max(w / IW, h / IH), op = getComputedStyle(base).objectPosition.split(' ');
+        return { s: s * dpr, ox: pos(op[0] || '50%', w - IW * s) * dpr, oy: pos(op[1] || '50%', h - IH * s) * dpr, w: cv.width, h: cv.height };
+      }
+      function paint(k, v, t, alpha) {
+        var S = sprites(k); if (!S) return false;
+        var ease = Math.min(1, t / 5); ease = ease * ease * (3 - 2 * ease);  // start from the still picture
+        var X = function (x) { return x * v.s + v.ox; }, Y = function (y) { return y * v.s + v.oy; }, s = v.s;
+        var seen = function (y0, y1) { return Y(y1) > 0 && Y(y0) < v.h; };
+        ctx.globalAlpha = alpha;
+        // Water: thin rows, each nudged sideways a little, more so nearer the front.
+        var Wc = waterOf(k, S);
+        if (Wc && seen(WY, IH)) {
+          var sx0 = Math.max(0, Math.floor(-v.ox / s) - 4), sx1 = Math.min(IW, Math.ceil((v.w - v.ox) / s) + 4);
+          for (var y = 0; y < WH; y += 2) {
+            var f = y / WH, amp = 2.4 * ease * f * Math.sqrt(f);
+            var dx = amp * (0.7 * Math.sin(y * 0.13 - t * 1.1) + 0.3 * Math.sin(y * 0.047 + t * 0.6 + 1.3));
+            ctx.drawImage(Wc, sx0, y, sx1 - sx0, 2, X(sx0 + dx), Y(WY + y), (sx1 - sx0) * s, 2 * s + 0.5);
+          }
+        }
+        // Clouds: the sun without them, then the clouds drifting across it, behind the tower.
+        if (seen(SUN[1], SUN[1] + SUN[3])) {
+          ctx.drawImage(S['sun-plate'], X(SUN[0]), Y(SUN[1]), SUN[2] * s, SUN[3] * s);
+          var D = DISC[k], d = (t * DRIFT) % LOOP;
+          ctx.save();
+          ctx.beginPath(); ctx.arc(X(D[0]), Y(D[1]), (D[2] - 1) * s, 0, 2 * Math.PI); ctx.clip();
+          ctx.beginPath();
+          [[836, 160], [1072, 160], [1072, 315], [1062, 315], [1062, 358], [1067, 358], [1067, 448], [836, 448]]
+            .forEach(function (p, i) { ctx[i ? 'lineTo' : 'moveTo'](X(p[0]), Y(p[1])); });
+          ctx.closePath(); ctx.clip();
+          ctx.drawImage(S.clouds, X(SUN[0] + d), Y(SUN[1]), SUN[2] * s, SUN[3] * s);
+          ctx.drawImage(S.clouds, X(SUN[0] + d - LOOP), Y(SUN[1]), SUN[2] * s, SUN[3] * s);
+          ctx.restore();
+          ctx.globalAlpha = alpha;
+        }
+        // Pine: what lies behind it, then the tree in narrow columns, the outer
+        // branches rising and falling more than those near the trunk.
+        if (seen(PINE[1] - 10, IH)) {
+          ctx.drawImage(S['pine-plate'], X(PINE[0]), Y(PINE[1]), PINE[2] * s, PINE[3] * s);
+          for (var c = 0; c < PINE[2]; c += 6) {
+            var reach = Math.pow(Math.max(0, (PINE[2] - c - 3) / PINE[2]), 1.6);
+            var dy = SWAY * ease * reach * (0.75 * Math.sin(t * 0.8 - c * 0.004) + 0.25 * Math.sin(t * 1.9 + 1 - c * 0.01));
+            ctx.drawImage(S.pine, c, 0, 6, PINE[3], X(PINE[0] + c), Y(PINE[1] + dy), 6 * s + 0.6, PINE[3] * s);
+          }
+        }
+        ctx.globalAlpha = 1;
+        return true;
+      }
+      function draw(now) {
+        var v = view(); if (!v) return;
+        var t = (now - t0) / 1000, n = window.skyNight || 0;
+        ctx.clearRect(0, 0, v.w, v.h);
+        var done = true;
+        if (n < 1) done = paint('day', v, t, 1) && done;
+        if (n > 0) done = paint('night', v, t, n) && done;
+        if (!done) { ctx.clearRect(0, 0, v.w, v.h); window.skyMotion = null; return; }  // all or nothing until every part has loaded
+        // Where the picture fades into the page (its CSS mask), the canvas would show
+        // through twice, so it keeps to where the picture is solid, easing in at the edges.
+        var wide = matchMedia('(min-width:1580px)').matches, small = matchMedia('(max-width:560px)').matches;
+        var L = (small ? 0.4 : 0.3) * v.w, R = (wide ? 0.82 : 1) * v.w, e = 0.1 * v.w;
+        var gx = ctx.createLinearGradient(0, 0, v.w, 0);
+        gx.addColorStop(0, 'rgba(0,0,0,0)'); gx.addColorStop(L / v.w, 'rgba(0,0,0,0)'); gx.addColorStop(Math.min(1, (L + e) / v.w), '#000');
+        if (wide) { gx.addColorStop((R - e) / v.w, '#000'); gx.addColorStop(R / v.w, 'rgba(0,0,0,0)'); }
+        ctx.globalCompositeOperation = 'destination-in';
+        ctx.fillStyle = gx; ctx.fillRect(0, 0, v.w, v.h);
+        if (small) {
+          var gy = ctx.createLinearGradient(0, 0, 0, v.h);
+          gy.addColorStop(0, '#000'); gy.addColorStop(0.5, '#000'); gy.addColorStop(0.65, 'rgba(0,0,0,0)'); gy.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = gy; ctx.fillRect(0, 0, v.w, v.h);
+        }
+        ctx.globalCompositeOperation = 'source-over';
+        window.skyMotion = t;                       // for the tests
+      }
+      var seen = true, last = 0;
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { seen = e[0].isIntersecting; }).observe(cv);
+      function loop(now) {
+        if (!document.hidden && seen && now - last > 33) { last = now; draw(now); }
+        requestAnimationFrame(loop);
+      }
+      function start() { setTimeout(function () { t0 = performance.now(); requestAnimationFrame(loop); }, 600); }
+      if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
     })();
 
     // Five gulls drift across the sky by day, gliding and now and then flapping, and

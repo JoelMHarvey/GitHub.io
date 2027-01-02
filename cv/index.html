@@ -286,7 +286,8 @@
       var bits = [];
       if (data.phone) bits.push(data.phone);
       if (data.address) bits.push(data.address.split(/\s*\n\s*/).filter(Boolean).join(', '));
-      line.textContent = bits.join(' · ');
+      // In the public copy the details are not in the page at all, not just hidden.
+      line.textContent = on ? bits.join(' · ') : '';
       line.hidden = !(on && bits.length);
       if (on && data.photo) { photo.src = data.photo; photo.hidden = false; }
       else { photo.hidden = true; photo.removeAttribute('src'); }

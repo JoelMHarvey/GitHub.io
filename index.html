@@ -11,7 +11,7 @@
   <meta property="og:title" content="Joel Harvey · Technology leader in Tokyo">
   <meta property="og:image" content="https://joelmharvey.com/research/assets/tokyo.webp">
   <meta property="og:description" content="Trading systems, independent software and psychology research.">
-  <link rel="stylesheet" href="/research/assets/portfolio.css?v=20270102b">
+  <link rel="stylesheet" href="/research/assets/portfolio.css?v=20270102c">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -123,24 +123,24 @@
         </div>
       </section>
         </section>
-      </div>
-      <!-- What Joel is playing on Spotify: /spotify.json, written by the showcase
-           service (JoelMHarvey/projects infra/apps/showcase/spotify.py). Hidden
-           until it answers with a track. -->
-      <div id="music" hidden>
-        <h2 id="m-label">Now playing</h2>
-        <div class="mnow">
-          <img id="m-art" alt="" width="44" height="44" decoding="async" hidden>
-          <div class="mtext">
-            <a id="m-link" rel="noopener"><b id="m-title"></b></a>
-            <span id="m-artists"></span>
+        <!-- What Joel is playing on Spotify: /spotify.json, written by the showcase
+             service (JoelMHarvey/projects infra/apps/showcase/spotify.py). Hidden
+             until it answers with a track. -->
+        <div id="music" hidden>
+          <h2 id="m-label">Now playing</h2>
+          <div class="mnow">
+            <img id="m-art" alt="" width="44" height="44" decoding="async" hidden>
+            <div class="mtext">
+              <a id="m-link" rel="noopener"><b id="m-title"></b></a>
+              <span id="m-artists"></span>
+            </div>
+            <span class="eq" id="m-eq" aria-hidden="true" hidden><i></i><i></i><i></i></span>
           </div>
-          <span class="eq" id="m-eq" aria-hidden="true" hidden><i></i><i></i><i></i></span>
+          <details id="m-recent">
+            <summary>Recently played</summary>
+            <ol id="m-list"></ol>
+          </details>
         </div>
-        <details id="m-recent">
-          <summary>Recently played</summary>
-          <ol id="m-list"></ol>
-        </details>
       </div>
       <div id="extras" hidden><h2>More projects</h2><div id="extra"></div></div>
     </div>

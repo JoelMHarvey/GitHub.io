@@ -241,9 +241,15 @@ a.kchar:hover {color:var(--red)}
 
 /* The moving Memoji (a still one for reduced motion) sits in a picture element. */
 .mark picture {display:block}
-/* Now playing on Spotify, above More projects. */
+/* Now playing on Spotify, in the space under Projects and Research, beside
+   the Today column, which runs down both rows. Below 910px, where Today
+   drops under the other two, it goes back to its own row after them. */
 #music {position:relative;display:flex;align-items:center;gap:1.45rem;margin-top:1.35rem;border-top:1px solid var(--line);padding-top:1.1rem}
-#music+#extras {margin-top:1.1rem}
+@media(min-width:911px) {
+  .overview>.daily {grid-row:1/span 2}
+  .overview>#music {grid-column:1/3;grid-row:2;align-self:start}
+}
+@media(max-width:910px) {.overview>#music {grid-column:1/-1}}
 #music h2,#extras h2 {min-width:8.6rem}
 #music h2 {flex-shrink:0;font:600 .72rem/1.35 "Helvetica Neue",Arial,sans-serif;letter-spacing:.092em;text-transform:uppercase;color:var(--muted)}
 .mnow {display:flex;align-items:center;gap:.8rem;min-width:0}

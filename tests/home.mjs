@@ -416,7 +416,7 @@ await t('the latest blog post shows under today, with only a joelmharvey.com lin
     || `title=${title} href=${href} when=${when} badHidden=${hidden} errors=${errs}`;
 });
 
-await t('the Spotify song shows above More projects, with recent plays a click away', async () => {
+await t('the Spotify song shows under Projects and Research, beside Today, with recent plays a click away', async () => {
   const none = await open('/');
   const hidden = await none.page.$eval('#music', (e) => e.hidden);
   await none.ctx.close();
@@ -425,12 +425,22 @@ await t('the Spotify song shows above More projects, with recent plays a click a
   const music = { at: now, now: { ...T('Blue in Green'), playing: true },
     recent: [{ ...T('So What'), played_at: new Date(Date.now() - 600000).toISOString() },
              { ...T('<b>Freddie</b>', { url: 'javascript:alert(1)', art: 'https://evil.example/x.png' }), played_at: new Date(Date.now() - 7200000).toISOString() }] };
-  const { page, ctx, errs } = await open('/', { music });
+  // With the Today column showing, as on the live page.
+  const live = { apps: [], today: { date: '2027-01-01', zen: { title: 'The empty cup', text: 'Empty your cup.' },
+    kanji: { kanji: '青', reading: 'あお', meaning: 'blue', level: 'N5' }, airgap: { title: 'Bake bread', text: 'Knead it.' } } };
+  const { page, ctx, errs } = await open('/', { music, live });
   await page.waitForSelector('#music:not([hidden])');
+  await page.waitForSelector('.daily .today:not([hidden])');
   const before = await page.evaluate(() => ({
     label: document.getElementById('m-label').textContent, title: document.getElementById('m-title').textContent,
     artists: document.getElementById('m-artists').textContent, href: document.getElementById('m-link').getAttribute('href'),
-    eq: !document.getElementById('m-eq').hidden, aboveExtras: document.getElementById('music').nextElementSibling.id === 'extras',
+    eq: !document.getElementById('m-eq').hidden, placed: (() => {
+      // In the space under Projects and Research, beside the Today column.
+      const m = document.getElementById('music').getBoundingClientRect(), d = document.querySelector('.daily').getBoundingClientRect();
+      const p = document.querySelector('[aria-labelledby="featured-title"]').getBoundingClientRect();
+      return document.getElementById('music').parentElement.classList.contains('overview')
+        && d.height > 0 && m.top >= p.bottom - 1 && m.right <= d.left + 1 && m.top < d.bottom;
+    })(),
     listShown: document.getElementById('m-list').checkVisibility() }));
   await page.click('#m-recent summary');
   const rows = await page.$$eval('#m-list li', (lis) => lis.map((li) => ({ t: li.querySelector('b').textContent, href: li.querySelector('a').getAttribute('href'),
@@ -442,7 +452,7 @@ await t('the Spotify song shows above More projects, with recent plays a click a
   const stale = await page.$eval('#m-label', (e) => e.textContent);
   await ctx.close();
   const ok = hidden && before.label === 'Now playing' && before.title === 'Blue in Green' && before.artists === 'Miles Davis'
-    && before.href === 'https://open.spotify.com/track/13' && before.eq && before.aboveExtras && !before.listShown
+    && before.href === 'https://open.spotify.com/track/13' && before.eq && before.placed && !before.listShown
     && rows.length === 2 && rows[0].t === 'So What' && rows[0].when === '10 min ago' && rows[0].img === 'https://i.scdn.co/image/a'
     && rows[1].href === null && rows[1].img === null && rows[1].html === '&lt;b&gt;Freddie&lt;/b&gt;' && rows[1].when === '2 h ago'
     && open1 && closed && stale === 'Last played' && errs.length === 0;

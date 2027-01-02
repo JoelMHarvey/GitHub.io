@@ -266,13 +266,21 @@ await t('the AirGap box shows a different kind each day, and rolls through the o
   return (JSON.stringify(seen) === JSON.stringify(want) && label === 'Did you know? from AirGap' && errs.length === 0) || JSON.stringify({ seen, label, errs });
 });
 
-await t('the footer shows FX for the yen, dollar, pound and New Zealand dollar', async () => {
+await t('FX for the yen, dollar, pound and New Zealand dollar sits just below the header line', async () => {
   const { page, ctx, errs } = await open('/');
   await page.waitForSelector('#fx:not([hidden])');
   const fx = await page.textContent('#fx');
   const href = await page.getAttribute('#fx', 'href');
+  // Right under the header, above the hero, and no longer in the footer.
+  const place = await page.evaluate(() => {
+    const bar = document.querySelector('.fxbar'), mast = document.querySelector('.mast');
+    return !!bar && bar.contains(document.getElementById('fx')) && getComputedStyle(bar).display !== 'none'
+      && bar.nextElementSibling === document.querySelector('.opening')
+      && Math.abs(bar.getBoundingClientRect().top - mast.getBoundingClientRect().bottom) < 2
+      && !document.querySelector('footer #fx');
+  });
   await ctx.close();
-  return (fx === 'USD/JPY 156.20 · GBP/JPY 195.25 · NZD/JPY 89.26 · GBP/USD 1.2500 · NZD/USD 0.5714' && href === 'https://xe.joelmharvey.com' && errs.length === 0) || `fx=${fx} href=${href} errors=${errs}`;
+  return (fx === 'USD/JPY 156.20 · GBP/JPY 195.25 · NZD/JPY 89.26 · GBP/USD 1.2500 · NZD/USD 0.5714' && href === 'https://xe.joelmharvey.com' && place && errs.length === 0) || `fx=${fx} href=${href} place=${place} errors=${errs}`;
 });
 
 await t('the picture turns to night as the sun goes down in Tokyo', async () => {

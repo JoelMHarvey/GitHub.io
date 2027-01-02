@@ -202,8 +202,12 @@ h1 {font-size:clamp(3.8rem,5.85vw,5.5rem);line-height:1;margin:0 0 .075em -.03em
 .knav button {font:600 .8rem/1 "Helvetica Neue",Arial,sans-serif;color:inherit;background:none;border:1px solid var(--line);border-radius:6px;min-width:1.75rem;height:1.6rem;padding:0 .45rem;cursor:pointer}
 .knav button:hover,.knav button:focus-visible {border-color:currentColor}
 @media (max-width:600px) {.knav button {min-width:2.5rem;height:2.25rem;font-size:.95rem}}
-/* FX reference rates under the footer links */
-#fx {flex-basis:100%;font-size:.78rem;font-variant-numeric:tabular-nums;color:var(--muted)}
+/* FX reference rates in a slim strip just below the header line; the strip
+   hides when the rates fail to load, leaving the one line as before. */
+.fxbar {border-top:1px solid var(--line)}
+.fxbar:has(#fx[hidden]) {display:none}
+#fx {display:block;padding-block:.5rem;font-size:.78rem;line-height:1.45;font-variant-numeric:tabular-nums;color:var(--muted);text-wrap:balance}
+#fx span {white-space:nowrap}
 /* Today's weather, in the open sky right of Tokyo Tower. The page's script
    places it over the picture (left, top and width) and hides it where the
    sky is too narrow; then #wx-mini, beside the clock, carries it. */

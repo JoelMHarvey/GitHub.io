@@ -304,6 +304,31 @@ await t('the picture turns to night as the sun goes down in Tokyo', async () => 
   return ok || JSON.stringify({ out, alt });
 });
 
+await t('the water ripples, the clouds drift and the pine sways, by day and night, and all hold still with reduced motion', async () => {
+  const ink = (page) => page.evaluate(() => {
+    const c = document.querySelector('canvas.motion'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let n = 0, h = 0; for (let i = 0; i < d.length; i += 16) if (d[i + 3] > 200) { n++; h = (h * 31 + d[i] + d[i + 1] * 7) % 1000003; }
+    return { n, h };
+  });
+  const run = async (q) => {
+    const { page, ctx, errs } = await open(q);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.waitForFunction(() => window.skyMotion > 6, null, { timeout: 30000 });
+    const a = await ink(page); await page.waitForTimeout(900); const b = await ink(page);
+    await ctx.close();
+    return { n: a.n, moved: a.h !== b.h, errs: errs.length };
+  };
+  const day = await run('/?sky=day'), night = await run('/?sky=night');
+  const ctx = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  await page.goto(BASE + '/?sky=day');
+  await page.waitForTimeout(2500);
+  const still = { ...(await ink(page)), motion: await page.evaluate(() => window.skyMotion) };
+  await ctx.close();
+  return (day.n > 1000 && day.moved && !day.errs && night.n > 1000 && night.moved && !night.errs && still.n === 0 && still.motion === undefined)
+    || JSON.stringify({ day, night, still });
+});
+
 await t('gulls fly across the sky by day and are gone at night', async () => {
   const ink = async (q) => {
     const { page, ctx, errs } = await open(q);

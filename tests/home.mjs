@@ -271,12 +271,15 @@ await t('FX for the yen, dollar, pound and New Zealand dollar sits just below th
   await page.waitForSelector('#fx:not([hidden])');
   const fx = await page.textContent('#fx');
   const href = await page.getAttribute('#fx', 'href');
-  // Right under the header, above the hero, and no longer in the footer.
+  // Right under the header line, at the top of the hero with the picture
+  // running up to that same line, and no longer in the footer.
   const place = await page.evaluate(() => {
     const bar = document.querySelector('.fxbar'), mast = document.querySelector('.mast');
+    const opening = document.querySelector('.opening'), sky = document.querySelector('.skyline');
     return !!bar && bar.contains(document.getElementById('fx')) && getComputedStyle(bar).display !== 'none'
-      && bar.nextElementSibling === document.querySelector('.opening')
-      && Math.abs(bar.getBoundingClientRect().top - mast.getBoundingClientRect().bottom) < 2
+      && opening.contains(bar) && bar.nextElementSibling === document.querySelector('.intro')
+      && Math.abs(bar.getBoundingClientRect().top - mast.getBoundingClientRect().bottom) < 3
+      && Math.abs(sky.getBoundingClientRect().top - bar.getBoundingClientRect().top) < 3
       && !document.querySelector('footer #fx');
   });
   await ctx.close();

@@ -690,6 +690,49 @@ await t('the printed résumé fits on one page of A4 or Letter, with the QR code
     || `onScreen=${onScreen} inPrint=${inPrint} pages=${JSON.stringify(counts)} errors=${errs}`;
 });
 
+// The personal copy's details live in this browser only; these are made up.
+const SAMPLE = { phone: '+81 90-0000-0000', address: '1-2-3 Sample-cho\nMinato-ku, Tokyo 100-0000',
+  photo: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#c9d3dd"/><circle cx="60" cy="48" r="22" fill="#7f93a6"/><ellipse cx="60" cy="112" rx="40" ry="32" fill="#7f93a6"/></svg>') };
+
+await t('the public résumé keeps personal details off, even when this browser has them', async () => {
+  const { page, errs, ctx } = await open('/cv/');
+  const quiet = await page.locator('#mode').isHidden();
+  await page.evaluate((d) => localStorage.setItem('jmh_cv_personal', JSON.stringify(d)), SAMPLE);
+  await page.reload();
+  const text = await page.textContent('main');
+  const shown = await page.locator('#cv-photo').isVisible();
+  const switchShown = await page.locator('#mode').isVisible();
+  await ctx.close();
+  const leaked = text.includes('90-0000');
+  return quiet && !leaked && !shown && switchShown && errs.length === 0
+    || `quiet=${quiet} leaked=${leaked} photo=${shown} switch=${switchShown} errors=${errs}`;
+});
+
+await t('the personal résumé saves details in this browser and still prints on one page', async () => {
+  const { page, errs, ctx } = await open('/cv/#personal');
+  await page.fill('#p-phone', SAMPLE.phone);
+  await page.fill('#p-address', SAMPLE.address);
+  await page.evaluate((d) => localStorage.setItem('jmh_cv_personal', JSON.stringify(d)), SAMPLE);
+  await page.reload();
+  const line = await page.textContent('#cv-personal');
+  const lineOk = line === '+81 90-0000-0000 · 1-2-3 Sample-cho, Minato-ku, Tokyo 100-0000';
+  const photo = await page.locator('#cv-photo').isVisible();
+  await page.emulateMedia({ media: 'print' });
+  const panelHidden = await page.locator('#personal-panel').isHidden();
+  const counts = {};
+  for (const format of ['A4', 'Letter']) {
+    const pdf = await page.pdf({ format, preferCSSPageSize: true, printBackground: true });
+    counts[format] = (pdf.toString('latin1').match(/\/Type\s*\/Page(?!s)/g) || []).length;
+    if (process.env.CV_PDF_DIR) writeFileSync(`${process.env.CV_PDF_DIR}/cv-personal-sample-${format}.pdf`, pdf);
+  }
+  await page.emulateMedia({ media: 'screen' });
+  await page.click('#mode button[data-mode="public"]');
+  const backToPublic = await page.locator('#cv-photo').isHidden() && await page.locator('#cv-personal').isHidden();
+  await ctx.close();
+  return lineOk && photo && panelHidden && counts.A4 === 1 && counts.Letter === 1 && backToPublic && errs.length === 0
+    || `line=${line} photo=${photo} panelHidden=${panelHidden} pages=${JSON.stringify(counts)} public=${backToPublic} errors=${errs}`;
+});
+
 await t('the research link is visible with a live or fallback showcase', async () => {
   for (const live of [undefined, { apps: [] }]) {
     const { page, ctx } = await open('/', { live });
